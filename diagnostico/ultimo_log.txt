@@ -1,8 +1,13 @@
 Archivos de precios en el catálogo (más reciente primero):
   2026-11-05T14:51:33.687671 | Precios 2026 | https://catalogodatos.gub.uy/dataset/c2edcd30-8a99-45da-b208-b76056de430e/resource/8226cb72-6ff0-4ed5-84a4-6eb7ee3be208/download/precios_2026.csv
   2026-04-23T13:22:15.013793 | Metadatos de precios | https://catalogodatos.gub.uy/dataset/c2edcd30-8a99-45da-b208-b76056de430e/resource/f04b3121-81b6-4cb9-b63b-5918c51d2271/download/metadatos_precios.csv
-ATENCIÓN: el dato más reciente es del 2026-01-04, hace más de 45 días. Puede que el archivo elegido no sea el último.
-Filas leídas: 246781, de productos mapeados: 83911, usadas: 70508
-Período: 2025-12-22 a 2026-01-04 | ingredientes con precio: 31 de 55 | cadenas: 28
+  rango, intento 1/4 falló: descarga cortada: 36746290 de 314572800 bytes
+  rango, intento 2/4 falló: descarga cortada: 38890392 de 314572800 bytes
+  rango, intento 3/4 falló: descarga cortada: 52474690 de 314572800 bytes
+  rango, intento 4/4 falló: descarga cortada: 39313264 de 314572800 bytes
+  no se pudo pedir un tramo: descarga cortada: 39313264 de 314572800 bytes
+ATENCIÓN: el dato más reciente es del 2026-01-05, hace más de 45 días. Puede que el archivo elegido no sea el último.
+Filas leídas: 338069, de productos mapeados: 116583, usadas: 98688
+Período: 2025-12-23 a 2026-01-05 | ingredientes con precio: 31 de 55 | cadenas: 28
 Sin precio del SIPC (la app usa un valor de ejemplo): acelga, berenjena, boniato, brocoli, canola, cebolla, espinaca, fruta, galletitas, galletitasagua, ketchup, limon, mandarina, morron, mostaza, oliva, pepino, puerro, remolacha, repollo, verdeo, vinagre, zanahoria, zapallito
 Escrito: prices.json
