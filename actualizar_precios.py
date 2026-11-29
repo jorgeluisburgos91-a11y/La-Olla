@@ -19,6 +19,7 @@ import argparse
 import csv
 import datetime as dt
 import io
+import itertools
 import json
 import os
 import re
@@ -97,8 +98,11 @@ def abrir(origen):
 
 
 def leer_csv(origen):
+    """Lee un CSV detectando si separa con ; o con , (el SIPC usa ambos según el archivo)."""
     f = abrir(origen)
-    lector = csv.reader(f, delimiter=";")
+    primera = f.readline()
+    sep = ";" if primera.count(";") > primera.count(",") else ","
+    lector = csv.reader(itertools.chain([primera], f), delimiter=sep)
     cab = next(lector)
     return [h.strip() for h in cab], lector
 
