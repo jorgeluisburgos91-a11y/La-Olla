@@ -23,8 +23,10 @@ import json
 import os
 import re
 import statistics
+import time
 import sys
 import unicodedata
+import urllib.error
 import urllib.request
 from collections import defaultdict
 
@@ -41,13 +43,56 @@ def sin_acentos(t):
     return "".join(c for c in unicodedata.normalize("NFD", t) if unicodedata.category(c) != "Mn").lower().strip()
 
 
+CKAN = "https://catalogodatos.gub.uy/api/3/action/package_show?id=c2edcd30-8a99-45da-b208-b76056de430e"
+CABECERAS = {
+    "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36",
+    "Accept": "text/csv,application/json,*/*",
+    "Accept-Language": "es-UY,es;q=0.9",
+}
+
+
+def descargar(url, intentos=4):
+    """Descarga con reintentos. Devuelve un objeto de bytes."""
+    ultimo = None
+    for n in range(1, intentos + 1):
+        try:
+            return urllib.request.urlopen(urllib.request.Request(url, headers=CABECERAS), timeout=180)
+        except urllib.error.HTTPError as e:
+            ultimo = "HTTP %s" % e.code
+            if e.code == 404:
+                break
+        except Exception as e:  # timeout, DNS, reset...
+            ultimo = "%s: %s" % (type(e).__name__, e)
+        print("  intento %d/%d falló (%s): %s" % (n, intentos, ultimo, url), file=sys.stderr)
+        time.sleep(5 * n)
+    raise IOError("%s -> %s" % (url, ultimo))
+
+
+def url_por_catalogo(nombre_archivo):
+    """Plan B: pregunta al catálogo (CKAN) cuál es hoy la URL del archivo."""
+    datos = json.load(io.TextIOWrapper(descargar(CKAN, 2), encoding="utf-8"))
+    for r in datos["result"]["resources"]:
+        if nombre_archivo.lower() in (r.get("url") or "").lower() or nombre_archivo.lower() in (r.get("name") or "").lower():
+            return r["url"]
+    raise IOError("el catálogo no lista %s" % nombre_archivo)
+
+
 def abrir(origen):
     """Abre una ruta local o una URL y devuelve un archivo de texto."""
     if os.path.exists(origen):
         raw = open(origen, "rb")
     else:
-        req = urllib.request.Request(origen, headers={"User-Agent": "la-olla-precios/1.0"})
-        raw = urllib.request.urlopen(req, timeout=120)
+        try:
+            raw = descargar(origen)
+        except IOError as e1:
+            try:
+                raw = descargar(url_por_catalogo(os.path.basename(origen)))
+            except Exception as e2:
+                raise SystemExit(
+                    "No pude descargar los datos del SIPC.\n  %s\n  Plan B: %s\n"
+                    "Si el sitio bloquea las conexiones desde servidores del exterior (como los de GitHub), "
+                    "corré este script en tu computadora (python3 actualizar_precios.py) o descargá los CSV "
+                    "a mano y pasalos con --productos, --establecimientos y --precios." % (e1, e2))
     return io.TextIOWrapper(raw, encoding="utf-8-sig", errors="replace", newline="")
 
 
