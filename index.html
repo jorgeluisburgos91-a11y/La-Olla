@@ -530,14 +530,16 @@ function applyPrices(j){
   return true;
 }
 function realCount(){ return PRICES ? Object.keys(PRICES.promedio).filter(function(k){return ING[k];}).length : 0; }
+var PRICES_EMBED=null; /* copia de prices.json para la versión sin acceso a archivos (la de Claude) */
 function loadPrices(){
   return new Promise(function(res){
+    var fb=function(){ try{ res(PRICES_EMBED?applyPrices(PRICES_EMBED):false); }catch(e){ res(false); } };
     try{
-      var t=setTimeout(function(){res(false);},4000);
+      var t=setTimeout(fb,4000);
       fetch('prices.json',{cache:'no-cache'}).then(function(r){ if(!r.ok) throw 0; return r.json(); })
         .then(function(j){ clearTimeout(t); res(applyPrices(j)); })
-        .catch(function(){ clearTimeout(t); res(false); });
-    }catch(e){ res(false); }
+        .catch(function(){ clearTimeout(t); fb(); });
+    }catch(e){ fb(); }
   });
 }
 function pbadgeText(){
