@@ -78,6 +78,26 @@ def url_por_catalogo(nombre_archivo):
     raise IOError("el catálogo no lista %s" % nombre_archivo)
 
 
+def url_precios_reciente(anio):
+    """Elige en el catálogo el archivo de precios más reciente (la URL fija quedaba desactualizada)."""
+    try:
+        datos = json.load(io.TextIOWrapper(descargar(CKAN, 3), encoding="utf-8"))
+        cand = []
+        for r in datos["result"]["resources"]:
+            txt = ((r.get("name") or "") + " " + (r.get("url") or "")).lower()
+            if "precio" in txt and (r.get("url") or "").lower().split("?")[0].endswith((".csv", ".zip")) is not None and "anterior" not in txt:
+                cand.append((r.get("last_modified") or r.get("created") or "", r.get("name") or "", r["url"]))
+        cand.sort(reverse=True)
+        print("Archivos de precios en el catálogo (más reciente primero):", file=sys.stderr)
+        for c in cand[:8]:
+            print("  %s | %s | %s" % c, file=sys.stderr)
+        if cand:
+            return cand[0][2]
+    except Exception as e:
+        print("No pude consultar el catálogo (%s); uso la dirección fija." % e, file=sys.stderr)
+    return URLS["precios"].format(anio=anio)
+
+
 def abrir(origen):
     """Abre una ruta local o una URL y devuelve un archivo de texto."""
     if os.path.exists(origen):
@@ -94,7 +114,15 @@ def abrir(origen):
                     "Si el sitio bloquea las conexiones desde servidores del exterior (como los de GitHub), "
                     "corré este script en tu computadora (python3 actualizar_precios.py) o descargá los CSV "
                     "a mano y pasalos con --productos, --establecimientos y --precios." % (e1, e2))
-    return io.TextIOWrapper(raw, encoding="utf-8-sig", errors="replace", newline="")
+    buf = io.BufferedReader(raw) if not hasattr(raw, "peek") else raw
+    muestra = buf.peek(1 << 16)[: 1 << 16]
+    try:
+        muestra.decode("utf-8")
+        codif = "utf-8-sig"
+    except UnicodeDecodeError as e:
+        # un corte justo en medio de un carácter al final de la muestra no cuenta como error
+        codif = "utf-8-sig" if e.start >= len(muestra) - 3 else "cp1252"
+    return io.TextIOWrapper(buf, encoding=codif, errors="replace", newline="")
 
 
 def leer_csv(origen):
@@ -258,7 +286,7 @@ def main():
         cadena_de[f[j_id].strip()] = c
 
     # --- precios (lectura en streaming) ---
-    cab, filas = leer_csv(a.precios or URLS["precios"].format(anio=a.anio))
+    cab, filas = leer_csv(a.precios or url_precios_reciente(a.anio))
     k_fecha = buscar_col(cab, "fecha", excluir=("anterior",))
     k_precio = buscar_col(cab, "precio", excluir=("anterior", "diario", "id"))
     k_est = buscar_col(cab, "establecimiento")
@@ -334,6 +362,8 @@ def main():
         print("  ids de productos del catálogo (ejemplo): %s" % list(productos)[:5], file=sys.stderr)
         raise SystemExit("No se encontraron precios de los productos mapeados. Revisá mapeo_ingredientes.json")
     desde = (dt.date.fromisoformat(maxd) - dt.timedelta(days=a.dias - 1)).isoformat()
+    if (dt.date.today() - dt.date.fromisoformat(maxd)).days > 45:
+        print("ATENCIÓN: el dato más reciente es del %s, hace más de 45 días. Puede que el archivo elegido no sea el último." % maxd, file=sys.stderr)
 
     # --- agregación ---
     por_ing = defaultdict(list)
