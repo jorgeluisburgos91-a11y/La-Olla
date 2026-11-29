@@ -1,8 +1,8 @@
 Archivos de precios en el catálogo (más reciente primero):
   2026-11-05T14:51:33.687671 | Precios 2026 | https://catalogodatos.gub.uy/dataset/c2edcd30-8a99-45da-b208-b76056de430e/resource/8226cb72-6ff0-4ed5-84a4-6eb7ee3be208/download/precios_2026.csv
   2026-04-23T13:22:15.013793 | Metadatos de precios | https://catalogodatos.gub.uy/dataset/c2edcd30-8a99-45da-b208-b76056de430e/resource/f04b3121-81b6-4cb9-b63b-5918c51d2271/download/metadatos_precios.csv
-ATENCIÓN: el dato más reciente es del 2026-01-05, hace más de 45 días. Puede que el archivo elegido no sea el último.
-Filas leídas: 300665, de productos mapeados: 101599, usadas: 86585
-Período: 2025-12-23 a 2026-01-05 | ingredientes con precio: 31 de 55 | cadenas: 28
+ATENCIÓN: el dato más reciente es del 2026-01-04, hace más de 45 días. Puede que el archivo elegido no sea el último.
+Filas leídas: 246781, de productos mapeados: 83911, usadas: 70508
+Período: 2025-12-22 a 2026-01-04 | ingredientes con precio: 31 de 55 | cadenas: 28
 Sin precio del SIPC (la app usa un valor de ejemplo): acelga, berenjena, boniato, brocoli, canola, cebolla, espinaca, fruta, galletitas, galletitasagua, ketchup, limon, mandarina, morron, mostaza, oliva, pepino, puerro, remolacha, repollo, verdeo, vinagre, zanahoria, zapallito
 Escrito: prices.json
