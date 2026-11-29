@@ -276,29 +276,44 @@ def main():
     estab_ing = defaultdict(set)
     maxd = ""
     n = leidas = usadas = 0
+    desc = defaultdict(int)  # motivos de descarte, para el diagnóstico
+    muestras = {}
     for f in filas:
         n += 1
+        if n <= 3:
+            muestras.setdefault('filas', []).append(f[:12])
         if len(f) <= max(k_fecha, k_precio, k_est, k_prod):
             continue
         pid = f[k_prod].strip()
         asig = asignado.get(pid)
         if not asig:
+            desc['producto sin mapear (o id distinto)'] += 1
+            if len(muestras.setdefault('ids', [])) < 5:
+                muestras['ids'].append(pid)
             continue
         leidas += 1
-        if k_oferta is not None and not a.incluir_ofertas and f[k_oferta].strip() == "1":
+        if k_oferta is not None and not a.incluir_ofertas and f[k_oferta].strip().lower() in ("1", "true", "verdadero", "si", "sí"):
+            desc['oferta'] += 1
             continue
-        if k_publico is not None and f[k_publico].strip().upper() not in ("", "NA", "NULL"):
-            continue
+        if k_publico is not None and leidas <= 200:
+            muestras.setdefault('publico', set()).add(f[k_publico].strip())
         precio = numero(f[k_precio])
         if not precio or precio <= 0:
+            desc['precio ilegible'] += 1
+            if len(muestras.setdefault('precios', [])) < 5:
+                muestras['precios'].append(f[k_precio])
             continue
         fecha = f[k_fecha].strip()[:10].replace("/", "-")
         if len(fecha) != 10:
+            desc['fecha ilegible'] += 1
+            if len(muestras.setdefault('fechas', [])) < 5:
+                muestras['fechas'].append(f[k_fecha])
             continue
         ing, regla = asig
         p, m, e = productos[pid]
         pu = precio_unitario(precio, regla, e, p)
         if pu is None:
+            desc['sin unidad/cantidad calculable'] += 1
             continue
         est = f[k_est].strip()
         cadena = cadena_de.get(est, "Sin cadena")
@@ -313,6 +328,10 @@ def main():
                 for d in [d for d in fechas if d < corte]:
                     del fechas[d]
     if not maxd:
+        print("DIAGNÓSTICO: productos del catálogo: %d | asignados a ingredientes: %d | filas de precios: %d | de productos mapeados: %d" % (len(productos), len(asignado), n, leidas), file=sys.stderr)
+        print("  descartes: %s" % dict(desc), file=sys.stderr)
+        print("  muestras: %s" % {k: (sorted(v) if isinstance(v, set) else v) for k, v in muestras.items()}, file=sys.stderr)
+        print("  ids de productos del catálogo (ejemplo): %s" % list(productos)[:5], file=sys.stderr)
         raise SystemExit("No se encontraron precios de los productos mapeados. Revisá mapeo_ingredientes.json")
     desde = (dt.date.fromisoformat(maxd) - dt.timedelta(days=a.dias - 1)).isoformat()
 
