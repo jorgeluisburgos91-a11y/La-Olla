@@ -65,4 +65,4 @@ El script unifica sucursales por cadena usando el campo `cadena` del SIPC. Frog 
 ## Límites
 - El SIPC publica sus datos abiertos de forma trimestral; los informes mensuales salen antes pero en planilla. Los precios son promedios de locales relevados, sin ofertas.
 - Los sitios de las cadenas (Disco, Tienda Inglesa, Frog, Kinko, etc.) no se consultan: no se pudieron revisar sus términos de uso y desde el entorno de desarrollo no hay acceso a la red.
-- Los recetarios (Intendencia de Montevideo, Meriendas saludables) no declaran licencia: conviene pedir autorización antes de publicar la app.
+- Los recetarios (Intendencia de Montevideo, Meriendas saludables) no declaran licencia: conviene pedir autorización antes de publicar la app. 
