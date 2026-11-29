@@ -1,0 +1,58 @@
+[
+ {
+  "name": "Establecimiento",
+  "url": "https://catalogodatos.gub.uy/dataset/c2edcd30-8a99-45da-b208-b76056de430e/resource/26a1743a-2a63-4712-a220-a5a19879e748/download/establecimiento.csv",
+  "format": "CSV",
+  "last_modified": "2026-11-05T14:14:58.469404",
+  "created": "2026-04-23T12:58:35.002817",
+  "size": 134427
+ },
+ {
+  "name": "Productos",
+  "url": "https://catalogodatos.gub.uy/dataset/c2edcd30-8a99-45da-b208-b76056de430e/resource/03e4e104-5a4a-4597-988f-7ba6df749ff8/download/productos.csv",
+  "format": "CSV",
+  "last_modified": "2026-04-23T17:00:24.315506",
+  "created": "2026-04-23T12:59:23.219454",
+  "size": 30748
+ },
+ {
+  "name": "Metadatos productos",
+  "url": "https://catalogodatos.gub.uy/dataset/c2edcd30-8a99-45da-b208-b76056de430e/resource/befe0fee-4898-4913-b84e-115638395752/download/metadatos-productos.csv",
+  "format": "CSV",
+  "last_modified": "2026-04-23T13:00:36.800669",
+  "created": "2026-04-23T13:00:36.924895",
+  "size": 550
+ },
+ {
+  "name": "Metadatos establecimientos",
+  "url": "https://catalogodatos.gub.uy/dataset/c2edcd30-8a99-45da-b208-b76056de430e/resource/18712c62-84b4-4b3e-a70c-c121d4dba5b2/download/metadatos-establecimientos.csv",
+  "format": "CSV",
+  "last_modified": "2026-04-23T13:01:17.872419",
+  "created": "2026-04-23T13:01:17.995576",
+  "size": 1201
+ },
+ {
+  "name": "Precios 2026",
+  "url": "https://catalogodatos.gub.uy/dataset/c2edcd30-8a99-45da-b208-b76056de430e/resource/8226cb72-6ff0-4ed5-84a4-6eb7ee3be208/download/precios_2026.csv",
+  "format": "CSV",
+  "last_modified": "2026-11-05T14:51:33.687671",
+  "created": "2026-04-23T13:20:22.755820",
+  "size": 1528536964
+ },
+ {
+  "name": "Metadatos de precios",
+  "url": "https://catalogodatos.gub.uy/dataset/c2edcd30-8a99-45da-b208-b76056de430e/resource/f04b3121-81b6-4cb9-b63b-5918c51d2271/download/metadatos_precios.csv",
+  "format": "CSV",
+  "last_modified": "2026-04-23T13:22:15.013793",
+  "created": "2026-04-23T13:22:15.186392",
+  "size": 1189
+ },
+ {
+  "name": "Nota metodológica",
+  "url": "https://catalogodatos.gub.uy/dataset/c2edcd30-8a99-45da-b208-b76056de430e/resource/e787e8af-d70c-4c24-94ef-68251abf5cb4/download/documentacion-bases-de-datos.odt",
+  "format": "ODT",
+  "last_modified": "2026-04-23T13:24:18.472800",
+  "created": "2026-04-23T13:23:07.400712",
+  "size": 74015
+ }
+]
