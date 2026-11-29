@@ -117,6 +117,10 @@ def abrir(origen):
                     "Si el sitio bloquea las conexiones desde servidores del exterior (como los de GitHub), "
                     "corré este script en tu computadora (python3 actualizar_precios.py) o descargá los CSV "
                     "a mano y pasalos con --productos, --establecimientos y --precios." % (e1, e2))
+    return decodificar(raw)
+
+
+def decodificar(raw):
     buf = io.BufferedReader(raw) if not hasattr(raw, "peek") else raw
     muestra = buf.peek(1 << 16)[: 1 << 16]
     try:
@@ -126,6 +130,55 @@ def abrir(origen):
         # un corte justo en medio de un carácter al final de la muestra no cuenta como error
         codif = "utf-8-sig" if e.start >= len(muestra) - 3 else "cp1252"
     return io.TextIOWrapper(buf, encoding=codif, errors="replace", newline="")
+
+
+def pedir_rango(url, desde, hasta, intentos=4):
+    """Descarga solo un tramo del archivo (HTTP Range). Devuelve (bytes, tamaño_total) o (None, None)."""
+    ultimo = None
+    for n in range(1, intentos + 1):
+        try:
+            req = urllib.request.Request(url, headers=dict(CABECERAS, Range="bytes=%d-%d" % (desde, hasta)))
+            r = urllib.request.urlopen(req, timeout=300)
+            if r.status != 206:
+                return None, None
+            total = int(r.headers.get("Content-Range", "bytes 0-0/0").rsplit("/", 1)[1])
+            datos = bytearray()
+            while True:
+                bloque = r.read(1 << 20)
+                if not bloque:
+                    break
+                datos += bloque
+            esperado = hasta - desde + 1 if hasta < total else total - desde
+            if len(datos) < esperado:
+                raise IOError("descarga cortada: %d de %d bytes" % (len(datos), esperado))
+            return bytes(datos), total
+        except Exception as e:
+            ultimo = e
+            print("  rango, intento %d/%d falló: %s" % (n, intentos, e), file=sys.stderr)
+            time.sleep(5 * n)
+    print("  no se pudo pedir un tramo: %s" % ultimo, file=sys.stderr)
+    return None, None
+
+
+def leer_csv_cola(origen, mb):
+    """El archivo de precios es enorme (más de 1 GB) y viene ordenado por fecha: los datos nuevos están
+    al final. Si el servidor lo permite, se baja solo el final (últimos `mb` MB) en vez de todo."""
+    if os.path.exists(origen) or mb <= 0:
+        return leer_csv(origen)
+    cab_bytes, total = pedir_rango(origen, 0, 16383)
+    if not cab_bytes or not total or total <= mb * 1048576:
+        return leer_csv(origen)
+    encab = cab_bytes.split(b"\n", 1)[0] + b"\n"
+    cola, _ = pedir_rango(origen, total - mb * 1048576, total - 1)
+    if not cola:
+        return leer_csv(origen)
+    cola = cola.split(b"\n", 1)[1]  # descarta la línea cortada del comienzo
+    print("Leyendo solo el final del archivo de precios: %d MB de %d MB" % (mb, total // 1048576), file=sys.stderr)
+    f = decodificar(io.BytesIO(encab + cola))
+    primera = f.readline()
+    sep = ";" if primera.count(";") > primera.count(",") else ","
+    lector = csv.reader(itertools.chain([primera], f), delimiter=sep)
+    return [h.strip() for h in next(lector)], lector
 
 
 def leer_csv(origen):
@@ -238,6 +291,7 @@ def main():
     ap.add_argument("--precios")
     ap.add_argument("--mapeo", default=os.path.join(AQUI, "mapeo_ingredientes.json"))
     ap.add_argument("--salida", default=os.path.join(AQUI, "prices.json"))
+    ap.add_argument("--cola-mb", type=int, default=300, help="Cuántos MB del final del archivo de precios bajar (0 = todo)")
     ap.add_argument("--incluir-ofertas", action="store_true", help="Incluye precios de oferta (por defecto se excluyen)")
     ap.add_argument("--min-observaciones", type=int, default=3)
     ap.add_argument("--min-ingredientes-cadena", type=int, default=6, help="Ingredientes con precio que necesita una cadena para aparecer (por defecto 6; las de cercanía como Frog o Kinko tienen menos surtido)")
@@ -289,7 +343,7 @@ def main():
         cadena_de[f[j_id].strip()] = c
 
     # --- precios (lectura en streaming) ---
-    cab, filas = leer_csv(a.precios or url_precios_reciente(a.anio))
+    cab, filas = leer_csv_cola(a.precios or url_precios_reciente(a.anio), a.cola_mb)
     k_fecha = buscar_col(cab, "fecha", excluir=("anterior",))
     k_precio = buscar_col(cab, "precio", excluir=("anterior", "diario", "id"))
     k_est = buscar_col(cab, "establecimiento")
