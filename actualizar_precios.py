@@ -82,6 +82,9 @@ def url_precios_reciente(anio):
     """Elige en el catálogo el archivo de precios más reciente (la URL fija quedaba desactualizada)."""
     try:
         datos = json.load(io.TextIOWrapper(descargar(CKAN, 3), encoding="utf-8"))
+        os.makedirs(os.path.join(AQUI, "diagnostico"), exist_ok=True)
+        with open(os.path.join(AQUI, "diagnostico", "recursos_catalogo.json"), "w", encoding="utf-8") as fh:
+            json.dump([{k: r.get(k) for k in ("name", "url", "format", "last_modified", "created", "size")} for r in datos["result"]["resources"]], fh, ensure_ascii=False, indent=1)
         cand = []
         for r in datos["result"]["resources"]:
             txt = ((r.get("name") or "") + " " + (r.get("url") or "")).lower()
