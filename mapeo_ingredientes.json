@@ -1,0 +1,233 @@
+{
+ "_ayuda": "Cada ingrediente de La Olla se asigna a productos del SIPC por una expresión regular sobre el nombre del producto (sin tildes, en minúscula). modo: kg o l (precio por kg o litro) o unidad (con gramos_por_unidad). Corré el script con --listar-productos y --diagnostico para ajustar. Validado contra el catálogo real de productos del SIPC (381 filas, 29/11/2026): el SIPC no releva lácteos como muzzarella, ricota, crema o leche, ni lentejas, garbanzos, avena, pechuga, cerdo, atún, miel ni cacao; esos ingredientes usan precios de ejemplo.",
+ "papa": {
+  "patron": "^papa\\b",
+  "excluir": "frita|prefrita|congelada",
+  "modo": "kg"
+ },
+ "boniato": {
+  "patron": "^boniato",
+  "modo": "kg"
+ },
+ "zanahoria": {
+  "patron": "^zanahoria",
+  "modo": "kg"
+ },
+ "cebolla": {
+  "patron": "^cebolla seca",
+  "modo": "kg"
+ },
+ "morron": {
+  "patron": "^morron",
+  "modo": "kg"
+ },
+ "tomate": {
+  "patron": "^tomate (americano|perita|redondo)",
+  "excluir": "lata|pulpa|puree",
+  "modo": "kg"
+ },
+ "zapallito": {
+  "patron": "^zapallito",
+  "modo": "kg"
+ },
+ "zapallo": {
+  "patron": "^zapallo (kabutia|cabutia|calabacin|criollo)|^calabaza",
+  "modo": "kg"
+ },
+ "lechuga": {
+  "patron": "^lechuga",
+  "modo": "unidad",
+  "gramos_por_unidad": 250
+ },
+ "limon": {
+  "patron": "^limon",
+  "modo": "kg"
+ },
+ "manzana": {
+  "patron": "^manzana",
+  "modo": "kg"
+ },
+ "naranja": {
+  "patron": "^naranja",
+  "modo": "kg"
+ },
+ "mandarina": {
+  "patron": "^mandarina",
+  "modo": "kg"
+ },
+ "picada": {
+  "patron": "^carne picada",
+  "modo": "kg"
+ },
+ "nalga": {
+  "patron": "^nalga",
+  "modo": "kg"
+ },
+ "pollo": {
+  "patron": "^pollo (entero|trozado)|^muslo",
+  "modo": "kg"
+ },
+ "jamon": {
+  "patron": "^jamon cocido",
+  "modo": "kg"
+ },
+ "merluza": {
+  "patron": "merluz",
+  "modo": "kg"
+ },
+ "huevo": {
+  "patron": "^huevos",
+  "modo": "unidad",
+  "gramos_por_unidad": 50
+ },
+ "manteca": {
+  "patron": "^manteca",
+  "modo": "kg"
+ },
+ "rallado": {
+  "patron": "^queso rallado",
+  "modo": "kg"
+ },
+ "yogur": {
+  "patron": "^yogur",
+  "modo": "l"
+ },
+ "arroz": {
+  "patron": "^arroz",
+  "excluir": "integral|parboil",
+  "modo": "kg"
+ },
+ "fideos": {
+  "patron": "^fideos",
+  "modo": "kg"
+ },
+ "harina": {
+  "patron": "^harina (de )?trigo",
+  "modo": "kg"
+ },
+ "polenta": {
+  "patron": "^harina de maiz|^polenta",
+  "modo": "kg"
+ },
+ "pulpa": {
+  "patron": "^pulpa de tomate|^puree de tomate",
+  "modo": "l"
+ },
+ "aceite": {
+  "patron": "^aceite de girasol",
+  "modo": "l"
+ },
+ "azucar": {
+  "patron": "^azucar",
+  "modo": "kg"
+ },
+ "sal": {
+  "patron": "^sal (fina|gruesa)",
+  "modo": "kg"
+ },
+ "mayonesa": {
+  "patron": "^mayonesa",
+  "modo": "kg"
+ },
+ "pan": {
+  "patron": "^pan flauta",
+  "modo": "kg"
+ },
+ "banana": {
+  "patron": "^banana|^bananas",
+  "modo": "kg"
+ },
+ "verdeo": {
+  "patron": "^cebolla de verdeo",
+  "modo": "kg"
+ },
+ "berenjena": {
+  "patron": "^berenjena",
+  "modo": "kg"
+ },
+ "pepino": {
+  "patron": "^pepino",
+  "modo": "kg"
+ },
+ "repollo": {
+  "patron": "^repollo colorado",
+  "modo": "kg"
+ },
+ "fruta": {
+  "patron": "^(pera|durazno|ciruela|uva|kiwi|frutilla|melon|sandia|pomelo)",
+  "modo": "kg"
+ },
+ "brocoli": {
+  "patron": "^brocoli",
+  "modo": "unidad",
+  "gramos_por_unidad": 500
+ },
+ "puerro": {
+  "patron": "^puerro",
+  "modo": "unidad",
+  "gramos_por_unidad": 100
+ },
+ "acelga": {
+  "patron": "^acelga",
+  "modo": "unidad",
+  "gramos_por_unidad": 800
+ },
+ "espinaca": {
+  "patron": "^espinaca",
+  "modo": "unidad",
+  "gramos_por_unidad": 320
+ },
+ "remolacha": {
+  "patron": "^remolacha",
+  "modo": "unidad",
+  "gramos_por_unidad": 1000
+ },
+ "oliva": {
+  "patron": "^aceite de oliva",
+  "modo": "l"
+ },
+ "canola": {
+  "patron": "^aceite de canola",
+  "modo": "l"
+ },
+ "maizoil": {
+  "patron": "^aceite de maiz",
+  "modo": "l"
+ },
+ "vinagre": {
+  "patron": "^vinagre",
+  "modo": "l"
+ },
+ "mostaza": {
+  "patron": "^mostaza",
+  "modo": "kg"
+ },
+ "ketchup": {
+  "patron": "^ketchup",
+  "modo": "kg"
+ },
+ "yerba": {
+  "patron": "^yerba",
+  "modo": "kg"
+ },
+ "dulceleche": {
+  "patron": "^dulce de leche",
+  "modo": "kg"
+ },
+ "cafe": {
+  "patron": "^cafe",
+  "modo": "kg"
+ },
+ "mermelada": {
+  "patron": "^mermelada",
+  "modo": "kg"
+ },
+ "galletitasagua": {
+  "patron": "^galletitas de agua",
+  "modo": "kg"
+ },
+ "galletitas": {
+  "patron": "^galletitas dulces",
+  "modo": "kg"
+ }
+}

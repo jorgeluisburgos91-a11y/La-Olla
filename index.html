@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="es-UY">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>La Olla</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Layout: one column app with a fixed bottom tab bar. Palette: celeste del cielo, sol amarillo, tinta azul marino. */
+  --paper:#F3F6F9; --surface:#FFFFFF; --ink:#10253B; --muted:#566B7E; --line:#DAE3EA;
+  --accent:#0F5E93; --on-accent:#FFFFFF; --sky:#2B8BCB; --sky-tint:#E4F1FA;
+  --sun:#F2B01E; --sun-tint:#FDF1CF; --good:#1F7A49; --good-tint:#E1F3E8; --warn:#B3480F; --warn-tint:#FBE8DC;
+  --display:'Bricolage Grotesque',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --body:'Figtree',system-ui,-apple-system,'Segoe UI',sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#0C1823; --surface:#13222F; --ink:#E8F0F6; --muted:#9DB0C1; --line:#243747;
+    --accent:#8CCBF3; --on-accent:#08202F; --sky:#5BB0E8; --sky-tint:#12324A;
+    --sun:#F4BC3A; --sun-tint:#3A2F10; --good:#5CC18A; --good-tint:#133324; --warn:#F08A4F; --warn-tint:#40220F;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0C1823; --surface:#13222F; --ink:#E8F0F6; --muted:#9DB0C1; --line:#243747;
+  --accent:#8CCBF3; --on-accent:#08202F; --sky:#5BB0E8; --sky-tint:#12324A;
+  --sun:#F4BC3A; --sun-tint:#3A2F10; --good:#5CC18A; --good-tint:#133324; --warn:#F08A4F; --warn-tint:#40220F;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.45;-webkit-text-size-adjust:100%}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance;letter-spacing:-.01em}
+:focus-visible{outline:3px solid var(--sky);outline-offset:2px;border-radius:6px}
+.app{max-width:560px;margin:0 auto;padding:0 16px calc(96px + env(safe-area-inset-bottom))}
+header.top{display:flex;align-items:center;gap:12px;padding:20px 0 12px}
+header.top svg{flex:none}
+header.top h1{font-size:30px;font-weight:800;line-height:1}
+header.top p{margin:2px 0 0;color:var(--muted);font-size:14px}
+.badge{margin-left:auto;flex:none;background:var(--sun-tint);color:var(--ink);border:1px solid var(--sun);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
+.card h2{font-size:20px;font-weight:700;margin-bottom:8px}
+.card h3{font-size:16px;font-weight:700}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.row{display:flex;gap:12px;align-items:center}
+.between{justify-content:space-between}
+.wrap{flex-wrap:wrap}
+.grow{flex:1;min-width:0}
+.big{font-family:var(--display);font-weight:800;font-size:34px;line-height:1;font-variant-numeric:tabular-nums}
+.num{font-variant-numeric:tabular-nums}
+.meter{height:10px;background:var(--sky-tint);border-radius:999px;overflow:hidden;margin:10px 0 6px}
+.meter>span{display:block;height:100%;background:var(--sky);border-radius:999px}
+.meter.over>span{background:var(--warn)}
+.status{font-weight:600;font-size:14px}
+.status.ok{color:var(--good)} .status.bad{color:var(--warn)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.stat{background:var(--paper);border-radius:12px;padding:10px 12px}
+.stat b{display:block;font-family:var(--display);font-size:22px;font-variant-numeric:tabular-nums}
+.stat span{font-size:12px;color:var(--muted)}
+.day{background:var(--surface);border:1px solid var(--line);border-radius:16px;margin:12px 0;overflow:hidden}
+.day>h3{padding:12px 16px 4px;font-size:18px}
+.meal{display:flex;gap:8px;align-items:stretch;padding:8px 8px 8px 16px;border-top:1px solid var(--line)}
+.day>h3+.meal{border-top:0}
+.meal .open{flex:1;min-width:0;text-align:left;background:none;border:0;padding:6px 0}
+.meal .label{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.meal .name{display:block;font-weight:600;font-size:16px;margin:1px 0 2px}
+.meal .meta{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:10px 14px;font-weight:600;min-height:44px}
+.btn.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.btn.ghost{background:none}
+.btn.small{padding:6px 10px;min-height:36px;font-size:13px}
+.swap{align-self:center;flex:none}
+.bd{display:inline-flex;align-items:center;gap:4px;margin-left:6px;vertical-align:middle}
+.bd b{font-size:12px;font-weight:600}
+.badges{display:flex;flex-wrap:wrap;gap:8px 12px;margin:8px 0 0}
+.badges .bd{margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.ico{position:relative;display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:10px;background:rgba(128,128,128,.12);font-size:22px;line-height:1;flex:none;overflow:hidden;margin-right:10px;vertical-align:middle}
+.ico img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.item .nm.wi{display:flex;align-items:center;flex-wrap:wrap}
+.item .nm.wi b{flex:1;min-width:0}
+.item .nm.wi small{flex-basis:100%;padding-left:46px}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 14px;font-weight:600;font-size:14px;min-height:40px}
+.chip[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.field{margin:16px 0}
+.field>label,.field>.lab{display:block;font-weight:700;margin-bottom:8px}
+.stepper{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface)}
+.stepper button{width:48px;height:44px;border:0;background:none;font-size:22px}
+.stepper output{min-width:44px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+input[type=number],select{width:100%;min-height:46px;border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--surface)}
+.seg{display:flex;gap:6px}
+.seg .chip{flex:1;padding:8px 0;text-align:center}
+.section-h{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:18px 0 6px}
+.item{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.item:first-of-type{border-top:0}
+.item input[type=checkbox]{width:22px;height:22px;accent-color:var(--accent);flex:none}
+.item .nm{flex:1;min-width:0}
+.item .nm small{display:block;color:var(--muted)}
+.item.done .nm b{text-decoration:line-through;color:var(--muted)}
+.price{font-variant-numeric:tabular-nums;font-weight:600}
+.cmp{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:10px 0;min-height:48px}
+.cmp:first-of-type{border-top:0}
+.cmp .tag{font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;background:var(--good-tint);color:var(--good)}
+.cmp .sel{font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;background:var(--sky-tint);color:var(--accent)}
+.cmp.current b{color:var(--accent)}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav.tabs div{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
+nav.tabs button{border:0;background:none;padding:8px 4px 10px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;font-weight:600;color:var(--muted);min-height:56px}
+nav.tabs button[aria-current="page"]{color:var(--accent)}
+nav.tabs svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.scrim{position:fixed;inset:0;background:rgba(8,20,32,.55);z-index:20}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-height:90%;overflow:auto;background:var(--surface);border-radius:20px 20px 0 0;z-index:21;padding:8px 20px calc(24px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto}
+.sheet .grip{width:44px;height:5px;border-radius:99px;background:var(--line);margin:4px auto 12px}
+.sheet h2{font-size:24px;font-weight:800}
+.nutri{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:14px 0}
+.nutri div{background:var(--paper);border-radius:12px;padding:8px 6px;text-align:center}
+.nutri b{display:block;font-family:var(--display);font-size:20px;font-variant-numeric:tabular-nums}
+.nutri span{font-size:11px;color:var(--muted)}
+.steps{padding-left:22px;margin:8px 0}
+.steps li{margin:8px 0}
+.cook{background:var(--sun-tint);border-radius:16px;padding:20px;margin:12px 0}
+.cook .t{font-family:var(--display);font-size:24px;line-height:1.3;font-weight:700;margin:10px 0 16px}
+.toast{position:fixed;left:16px;right:16px;bottom:calc(76px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;background:var(--ink);color:var(--paper);padding:12px 16px;border-radius:12px;z-index:30;font-size:14px}
+.empty{padding:24px 8px;text-align:center;color:var(--muted)}
+a.btn{display:inline-flex;align-items:center;text-decoration:none;color:inherit}
+@media (prefers-reduced-motion:no-preference){
+  .meter>span{transition:width .35s ease}
+  .sheet{animation:up .22s ease-out}
+  @keyframes up{from{transform:translateY(24px);opacity:.4}to{transform:none;opacity:1}}
+}
+@media print{nav.tabs,#overlay,.btn,.chip,.no-print,header .badge{display:none!important}body{background:#fff}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true">
+      <circle cx="22" cy="22" r="9" fill="#F2B01E"/>
+      <g stroke="#F2B01E" stroke-width="3" stroke-linecap="round">
+        <path d="M22 3v6M22 35v6M3 22h6M35 22h6M8.6 8.6l4.2 4.2M31.2 31.2l4.2 4.2M35.4 8.6l-4.2 4.2M12.8 31.2l-4.2 4.2"/>
+      </g>
+    </svg>
+    <div>
+      <h1>La Olla</h1>
+      <p>Menú semanal y lista de compras</p>
+    </div>
+    <span class="badge" id="pbadge">Precios de ejemplo</span>
+  </header>
+  <main id="main"></main>
+</div>
+<nav class="tabs" aria-label="Secciones"><div id="tabs"></div></nav>
+<div id="overlay"></div>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<script>
+/* ============ DATOS ============ */
+var SECTIONS = ['Verdulería','Carnes y pescado','Lácteos y huevos','Almacén','Panadería'];
+/* e=kcal, p=proteínas, f=grasas, c=hidratos (cada 100 g, crudo), $=precio de ejemplo por kg o litro (UYU) */
+var ING = {
+  papa:{n:'Papa',s:0,k:'plant',e:77,p:2,f:.1,c:17,$:55},
+  boniato:{n:'Boniato',s:0,k:'plant',e:86,p:1.6,f:.1,c:20,$:60},
+  zapallo:{n:'Zapallo',s:0,k:'plant',e:26,p:1,f:.1,c:6.5,$:45},
+  zanahoria:{n:'Zanahoria',s:0,k:'plant',e:41,p:.9,f:.2,c:9.6,$:45},
+  cebolla:{n:'Cebolla',s:0,k:'plant',e:40,p:1.1,f:.1,c:9.3,$:45},
+  morron:{n:'Morrón',s:0,k:'plant',e:31,p:1,f:.3,c:6,$:140},
+  tomate:{n:'Tomate',s:0,k:'plant',e:18,p:.9,f:.2,c:3.9,$:110},
+  ajo:{n:'Ajo',s:0,k:'plant',e:149,p:6.4,f:.5,c:33,$:400},
+  acelga:{n:'Acelga u hojas de remolacha',s:0,k:'plant',e:19,p:1.8,f:.2,c:3.7,$:80},
+  lechuga:{n:'Lechuga',s:0,k:'plant',e:15,p:1.4,f:.2,c:2.9,$:120},
+  zapallito:{n:'Zapallito o calabacín',s:0,k:'plant',e:17,p:1.2,f:.3,c:3.1,$:90},
+  limon:{n:'Limón',s:0,k:'plant',e:29,p:1.1,f:.3,c:9.3,$:90},
+  nalga:{n:'Nalga',s:1,k:'meat',e:150,p:21,f:7,c:0,$:520},
+  picada:{n:'Carne picada',s:1,k:'meat',e:215,p:18,f:15,c:0,$:380},
+  pechuga:{n:'Pechuga de pollo',s:1,k:'meat',e:120,p:23,f:2.6,c:0,$:290},
+  pollo:{n:'Pollo trozado',s:1,k:'meat',e:200,p:17,f:14,c:0,$:190},
+  cerdo:{n:'Bondiola de cerdo',s:1,k:'meat',e:190,p:17,f:13,c:0,$:330},
+  merluza:{n:'Filet de merluza',s:1,k:'fish',a:'pescado',e:82,p:17.8,f:.7,c:0,$:330},
+  atun:{n:'Atún en lata',s:1,k:'fish',a:'pescado',e:116,p:26,f:1,c:0,$:520},
+  huevo:{n:'Huevos',s:2,k:'egg',a:'huevo',e:143,p:12.6,f:9.5,c:.7,$:250,u:[50,'huevo','huevos']},
+  leche:{n:'Leche',s:2,k:'dairy',a:'lácteos',e:61,p:3.2,f:3.3,c:4.8,$:50,liq:1},
+  muzzarella:{n:'Muzzarella',s:2,k:'dairy',a:'lácteos',e:280,p:22,f:22,c:2,$:480},
+  rallado:{n:'Queso rallado',s:2,k:'dairy',a:'lácteos',e:400,p:36,f:28,c:4,$:700},
+  manteca:{n:'Manteca',s:2,k:'dairy',a:'lácteos',e:717,p:.9,f:81,c:.1,$:480},
+  ricota:{n:'Ricota',s:2,k:'dairy',a:'lácteos',e:174,p:11,f:13,c:3,$:250},
+  arroz:{n:'Arroz',s:3,k:'plant',e:360,p:7,f:.6,c:79,$:70},
+  fideos:{n:'Fideos secos',s:3,k:'plant',a:'gluten',e:371,p:13,f:1.5,c:75,$:85},
+  harina:{n:'Harina 0000',s:3,k:'plant',a:'gluten',e:364,p:10,f:1,c:76,$:45},
+  lentejas:{n:'Lentejas',s:3,k:'plant',e:352,p:25,f:1.1,c:63,$:140},
+  garbanzos:{n:'Garbanzos secos',s:3,k:'plant',e:364,p:19,f:6,c:61,$:150},
+  pulpa:{n:'Pulpa de tomate',s:3,k:'plant',e:32,p:1.6,f:.3,c:7,$:75},
+  panrallado:{n:'Pan rallado',s:3,k:'plant',a:'gluten',e:395,p:13,f:5,c:72,$:140},
+  polenta:{n:'Polenta',s:3,k:'plant',e:362,p:8,f:3,c:77,$:70},
+  nueces:{n:'Nueces',s:3,k:'plant',a:'frutos secos',e:654,p:15,f:65,c:14,$:1200},
+  aceite:{n:'Aceite de girasol',s:3,k:'plant',e:884,p:0,f:100,c:0,$:120,liq:1},
+  oliva:{n:'Aceite de oliva',s:3,k:'plant',e:884,p:0,f:100,c:0,$:650,liq:1},
+  canola:{n:'Aceite de canola',s:3,k:'plant',e:884,p:0,f:100,c:0,$:190,liq:1},
+  maizoil:{n:'Aceite de maíz',s:3,k:'plant',e:884,p:0,f:100,c:0,$:170,liq:1},
+  vinagre:{n:'Vinagre de vino',s:3,k:'plant',e:19,p:0,f:0,c:0.6,$:90,liq:1},
+  vinagremanz:{n:'Vinagre de manzana',s:3,k:'plant',e:21,p:0,f:0,c:0.9,$:160,liq:1},
+  mostaza:{n:'Mostaza',s:3,k:'plant',e:66,p:4.4,f:4,c:5.8,$:280},
+  ketchup:{n:'Ketchup',s:3,k:'plant',e:100,p:1,f:0.1,c:25,$:250},
+  oregano:{n:'Orégano',s:3,k:'plant',e:265,p:9,f:4.3,c:69,$:1800},
+  pimenton:{n:'Pimentón',s:3,k:'plant',e:282,p:14,f:13,c:54,$:1500},
+  pimienta:{n:'Pimienta negra',s:3,k:'plant',e:251,p:10.4,f:3.3,c:64,$:2500},
+  comino:{n:'Comino',s:3,k:'plant',e:375,p:17.8,f:22,c:44,$:2000},
+  yerba:{n:'Yerba mate',s:3,k:'plant',e:0,p:0,f:0,c:0,$:150},
+  dulceleche:{n:'Dulce de leche',s:3,k:'dairy',a:'lácteos',e:315,p:6.5,f:7,c:56,$:250},
+  cafe:{n:'Café molido',s:3,k:'plant',e:0,p:0,f:0,c:0,$:700},
+  te:{n:'Té en saquitos',s:3,k:'plant',e:0,p:0,f:0,c:0,$:1200},
+  galletitas:{n:'Galletitas dulces',s:3,k:'plant',a:'gluten',e:450,p:6.5,f:15,c:72,$:330},
+  galletitasagua:{n:'Galletitas de agua',s:3,k:'plant',a:'gluten',e:420,p:9,f:9,c:74,$:300},
+  mermelada:{n:'Mermelada',s:3,k:'plant',e:250,p:0.4,f:0.1,c:65,$:200},
+  edulcorante:{n:'Edulcorante en sobres',s:3,k:'plant',e:0,p:0,f:0,c:0,$:5000},
+  sacarina:{n:'Sacarina en comprimidos',s:3,k:'plant',e:0,p:0,f:0,c:0,$:9000},
+  stevia:{n:'Stevia líquida',s:3,k:'plant',e:0,p:0,f:0,c:0,$:2800,liq:1},
+  sal:{n:'Sal',s:3,k:'plant',e:0,p:0,f:0,c:0,$:30},
+  pan:{n:'Pan',s:4,k:'plant',a:'gluten',e:265,p:9,f:3.2,c:49,$:120},
+  berenjena:{n:'Berenjena',s:0,k:'plant',e:25,p:1,f:.2,c:6,$:110},
+  brocoli:{n:'Brócoli',s:0,k:'plant',e:34,p:2.8,f:.4,c:7,$:150},
+  remolacha:{n:'Remolacha',s:0,k:'plant',e:43,p:1.6,f:.2,c:10,$:70},
+  espinaca:{n:'Espinaca',s:0,k:'plant',e:23,p:2.9,f:.4,c:3.6,$:110},
+  pepino:{n:'Pepino',s:0,k:'plant',e:15,p:.7,f:.1,c:3.6,$:110},
+  palta:{n:'Palta',s:0,k:'plant',e:160,p:2,f:15,c:9,$:300},
+  rucula:{n:'Rúcula',s:0,k:'plant',e:25,p:2.6,f:.7,c:3.7,$:200},
+  puerro:{n:'Puerro',s:0,k:'plant',e:61,p:1.5,f:.3,c:14,$:130},
+  verdeo:{n:'Cebolla de verdeo',s:0,k:'plant',e:32,p:1.8,f:.2,c:7.3,$:100},
+  repollo:{n:'Repollo morado',s:0,k:'plant',e:31,p:1.4,f:.2,c:7.4,$:80},
+  choclo:{n:'Choclo en grano',s:0,k:'plant',e:86,p:3.3,f:1.4,c:19,$:150},
+  entrana:{n:'Entraña',s:1,k:'meat',e:220,p:20,f:15,c:0,$:480},
+  jamon:{n:'Jamón cocido',s:1,k:'meat',e:110,p:17,f:4,c:1,$:650},
+  dambo:{n:'Queso dambo',s:2,k:'dairy',a:'lácteos',e:350,p:25,f:27,c:1,$:600},
+  quesocrema:{n:'Queso crema',s:2,k:'dairy',a:'lácteos',e:342,p:6,f:34,c:4,$:350},
+  crema:{n:'Crema de leche',s:2,k:'dairy',a:'lácteos',e:195,p:2.1,f:20,c:3.7,$:200},
+  quinoa:{n:'Quinoa',s:3,k:'plant',e:368,p:14,f:6,c:64,$:350},
+  avena:{n:'Avena',s:3,k:'plant',a:'gluten',e:389,p:17,f:7,c:66,$:130},
+  almidon:{n:'Almidón de maíz',s:3,k:'plant',e:381,p:.3,f:.1,c:91,$:100},
+  levadura:{n:'Levadura',s:3,k:'plant',e:105,p:8.4,f:1.9,c:18,$:400},
+  aceitunas:{n:'Aceitunas',s:3,k:'plant',e:115,p:.8,f:11,c:6,$:450},
+  mani:{n:'Maní',s:3,k:'plant',a:'frutos secos',e:585,p:26,f:50,c:16,$:350},
+  mijo:{n:'Mijo',s:3,k:'plant',e:378,p:11,f:4,c:73,$:150},
+  azucar:{n:'Azúcar',s:3,k:'plant',e:387,p:0,f:0,c:100,$:60},
+  soja:{n:'Salsa de soja',s:3,k:'plant',a:'soja',e:53,p:8,f:.6,c:5,$:250,liq:1},
+  semillas:{n:'Semillas mixtas',s:3,k:'plant',e:570,p:20,f:48,c:20,$:500},
+  mayonesa:{n:'Mayonesa',s:3,k:'egg',a:'huevo',e:680,p:1,f:75,c:1,$:300},
+  polvo:{n:'Polvo de hornear',s:3,k:'plant',e:53,p:0,f:0,c:28,$:600},
+  yogur:{n:'Yogur natural descremado',s:2,k:'dairy',a:'lácteos',e:40,p:4.3,f:.2,c:5.5,$:110},
+  lechedesc:{n:'Leche descremada',s:2,k:'dairy',a:'lácteos',e:35,p:3.4,f:.1,c:5,$:50,liq:1},
+  clara:{n:'Claras de huevo',s:2,k:'egg',a:'huevo',e:52,p:11,f:.2,c:.7,$:250,u:[30,'clara','claras']},
+  pasas:{n:'Pasas de uva',s:3,k:'plant',e:299,p:3,f:.5,c:79,$:450},
+  copos:{n:'Copos de maíz azucarados',s:3,k:'plant',e:380,p:5,f:.5,c:88,$:250},
+  granola:{n:'Granola',s:3,k:'plant',a:'frutos secos',e:486,p:11,f:30,c:45,$:900},
+  manzana:{n:'Manzana',s:0,k:'plant',e:52,p:.3,f:.2,c:14,$:90},
+  naranja:{n:'Naranja',s:0,k:'plant',e:47,p:.9,f:.1,c:12,$:70},
+  mandarina:{n:'Mandarina',s:0,k:'plant',e:53,p:.8,f:.3,c:13,$:80},
+  fruta:{n:'Fruta fresca de estación',s:0,k:'plant',e:50,p:.6,f:.2,c:12,$:100},
+  banana:{n:'Banana',s:0,k:'plant',e:89,p:1.1,f:.3,c:23,$:70},
+  miel:{n:'Miel',s:3,k:'plant',nv:1,e:304,p:.3,f:0,c:82,$:350},
+  cacao:{n:'Cacao amargo en polvo',s:3,k:'plant',e:228,p:20,f:14,c:58,$:700},
+  perejil:{n:'Perejil y hierbas',s:0,k:'plant',e:36,p:3,f:.8,c:6.3,$:200}
+};
+/* gramos por porción */
+var RECIPES = [
+ {id:'milanesas',p:1,n:'Milanesas al horno con puré',t:50,i:{nalga:150,huevo:30,panrallado:35,papa:250,leche:40,manteca:10,aceite:8,sal:2},
+  steps:['Pelá las papas, cortalas y hervilas en agua con sal hasta que estén tiernas, unos 20 minutos.','Pasá cada bife por huevo batido con sal y después por pan rallado, apretando para que se adhiera.','Llevá las milanesas a horno fuerte sobre una placa con aceite, 12 minutos de cada lado.','Hacé un puré con las papas, la leche tibia y la manteca. Serví todo junto.']},
+ {id:'guiso-lentejas',n:'Guiso de lentejas',t:55,i:{lentejas:80,papa:120,zanahoria:60,cebolla:50,morron:35,pulpa:60,aceite:8,sal:2},
+  steps:['Remojá las lentejas 30 minutos. Si son de cocción rápida, salteá este paso.','Rehogá la cebolla y el morrón picados en aceite. Sumá la zanahoria y la papa en cubos.','Agregá la pulpa de tomate, las lentejas escurridas y agua hasta cubrir.','Cociná a fuego bajo 35 a 40 minutos, agregando agua si hace falta. Salá al final.']},
+ {id:'tallarines',p:1,n:'Tallarines con salsa casera',t:30,i:{fideos:100,pulpa:110,cebolla:40,ajo:3,aceite:8,rallado:15,sal:2},
+  steps:['Rehogá la cebolla y el ajo picados en aceite hasta que estén transparentes.','Sumá la pulpa de tomate y cociná 15 minutos a fuego bajo. Salá.','Herví los fideos en abundante agua con sal el tiempo del paquete.','Mezclá con la salsa y servilos con queso rallado.']},
+ {id:'pollo-boniato',p:1,n:'Pollo al horno con boniato',t:60,i:{pollo:230,boniato:250,cebolla:60,limon:15,aceite:8,sal:2},
+  steps:['Precalentá el horno a 200 grados.','Cortá el boniato en rodajas gruesas y la cebolla en gajos. Ponelos en una fuente con aceite y sal.','Sumá el pollo, salalo y rociá con jugo de limón.','Horneá 45 a 50 minutos, dando vuelta el pollo a mitad de cocción.']},
+ {id:'pascualina',n:'Pascualina de acelga',t:70,i:{harina:80,aceite:20,acelga:180,ricota:70,huevo:55,cebolla:30,sal:2},
+  steps:['Mezclá la harina con el aceite, sal y agua tibia hasta formar una masa. Dejala reposar.','Herví las hojas de acelga, escurrilas bien y picalas. Mezclalas con la cebolla rehogada, la ricota y el huevo.','Estirá la masa en dos tapas. Forrá un molde, volcá el relleno y tapá.','Horneá 40 minutos a 190 grados hasta que dore.']},
+ {id:'albondigas',p:1,n:'Albóndigas con arroz',t:45,i:{picada:120,panrallado:15,huevo:20,cebolla:35,pulpa:110,arroz:70,aceite:8,sal:2},
+  steps:['Mezclá la carne con el huevo, el pan rallado, la mitad de la cebolla picada y sal. Formá bolitas.','Doralas en una sartén con aceite.','Rehogá el resto de la cebolla, sumá la pulpa y las albóndigas, y cociná 15 minutos.','Herví el arroz y servilo con las albóndigas.']},
+ {id:'arroz-pollo',n:'Arroz con pollo',t:45,i:{pechuga:130,arroz:80,morron:40,cebolla:40,zanahoria:40,pulpa:30,aceite:8,sal:2},
+  steps:['Cortá la pechuga en cubos y sellala en una olla con aceite.','Agregá la cebolla, el morrón y la zanahoria picados y rehogá 5 minutos.','Sumá el arroz y la pulpa, y cubrí con el doble de agua. Salá.','Cociná tapado a fuego bajo 18 minutos y dejá reposar 5 más.']},
+ {id:'tortilla',p:1,n:'Tortilla de papas con ensalada',t:35,i:{huevo:110,papa:200,cebolla:50,aceite:15,lechuga:60,tomate:70,sal:2},
+  steps:['Cortá las papas en rodajas finas y la cebolla en tiras. Cocinalas en aceite a fuego bajo hasta que ablanden.','Batí los huevos con sal y mezclalos con las papas.','Cuajá la tortilla en la sartén, dala vuelta con un plato y terminá la cocción.','Serví con ensalada de lechuga y tomate.']},
+ {id:'merluza',n:'Merluza al horno con papas',t:40,i:{merluza:170,papa:220,zapallito:110,limon:15,aceite:10,ajo:2,sal:2},
+  steps:['Cortá las papas en rodajas y los zapallitos en medias lunas. Ponelos en una fuente con aceite, ajo picado y sal.','Horneá 15 minutos a 200 grados.','Sumá la merluza, salala y rociala con limón.','Horneá 12 a 15 minutos más hasta que el pescado se desarme con el tenedor.']},
+ {id:'ensalada-atun',n:'Ensalada de arroz y atún',t:25,i:{arroz:70,atun:60,tomate:90,zanahoria:50,limon:15,oliva:8,sal:1},
+  steps:['Herví el arroz, escurrilo y enfrialo bajo agua fría.','Rallá la zanahoria y cortá el tomate en cubos.','Mezclá todo con el atún escurrido.','Aderezá con limón, aceite y sal.']},
+ {id:'pastel-papa',p:1,n:'Pastel de papa',t:60,i:{picada:130,papa:260,cebolla:50,leche:50,manteca:10,rallado:10,aceite:6,sal:2},
+  steps:['Herví las papas y hacé un puré con la leche y la manteca.','Rehogá la cebolla picada, sumá la carne y cociná 10 minutos. Salá.','Poné la carne en una fuente y cubrila con el puré.','Espolvoreá con queso rallado y gratinala 15 minutos en horno fuerte.']},
+ {id:'zapallitos-rellenos',n:'Zapallitos rellenos',t:50,i:{picada:90,zapallito:260,cebolla:40,pulpa:40,muzzarella:45,aceite:6,sal:2},
+  steps:['Cortá los zapallitos al medio, hervilos 5 minutos y ahuecalos.','Rehogá la cebolla, sumá la carne, la pulpa de tomate y la pulpa de los zapallitos. Salá.','Rellená los zapallitos y cubrilos con muzzarella.','Gratiná 20 minutos a 200 grados.']},
+ {id:'polenta-carne',n:'Polenta con salsa de carne',t:40,i:{polenta:80,picada:100,pulpa:110,cebolla:40,morron:30,rallado:15,aceite:8,sal:2},
+  steps:['Rehogá la cebolla y el morrón, sumá la carne y cociná 10 minutos.','Agregá la pulpa y cociná 15 minutos más. Salá.','Herví la polenta con agua y sal, revolviendo, 10 minutos.','Serví la polenta con la salsa y queso rallado.']},
+ {id:'sopa-zapallo',n:'Sopa de zapallo con tostadas',t:35,i:{zapallo:220,zanahoria:80,cebolla:40,papa:60,pan:40,aceite:8,sal:2},
+  steps:['Rehogá la cebolla en una olla con aceite.','Sumá el zapallo, la zanahoria y la papa en cubos y cubrí con agua. Salá.','Cociná 20 minutos y procesá hasta que quede cremosa.','Serví con rodajas de pan tostadas.']},
+ {id:'ensalada-lentejas',n:'Ensalada tibia de lentejas',t:35,i:{lentejas:70,zanahoria:60,tomate:70,cebolla:25,nueces:12,limon:15,aceite:8,sal:1},
+  steps:['Herví las lentejas 20 minutos hasta que estén tiernas pero enteras. Escurrilas.','Cortá la zanahoria, el tomate y la cebolla en cubos chicos.','Mezclá todo con las lentejas tibias y las nueces picadas.','Aderezá con limón, aceite y sal.']},
+ {id:'revuelto-zapallitos',n:'Revuelto de zapallitos con arroz',t:25,i:{huevo:110,zapallito:160,arroz:60,cebolla:30,aceite:8,sal:2},
+  steps:['Herví el arroz y reservalo.','Rehogá la cebolla y los zapallitos en cubos hasta que ablanden.','Volcá los huevos batidos con sal y revolvé hasta que cuajen.','Serví sobre el arroz.']},
+ {id:'bondiola',n:'Bondiola al horno con papas',t:90,i:{cerdo:200,papa:220,zanahoria:80,cebolla:50,aceite:5,sal:2},
+  steps:['Salá la bondiola y sellala en una sartén por todos lados.','Ponela en una fuente con las papas, las zanahorias y la cebolla cortadas en trozos grandes.','Cubrí con papel de aluminio y horneá 60 minutos a 180 grados.','Destapá y horneá 20 minutos más para dorar.']},
+ {id:'hamburguesas',p:1,n:'Hamburguesas caseras',t:25,i:{picada:130,pan:60,tomate:60,lechuga:40,muzzarella:25,sal:2,aceite:5},
+  steps:['Salá la carne y formá las hamburguesas.','Cocinalas en una plancha o sartén con un poco de aceite, 4 minutos de cada lado.','Sumá la muzzarella al final para que se derrita.','Armalas en el pan con lechuga y tomate.']},
+ {id:'fideos-atun',n:'Fideos con atún y tomate',t:25,i:{fideos:90,atun:50,pulpa:110,cebolla:30,aceite:8,sal:2},
+  steps:['Rehogá la cebolla en aceite y sumá la pulpa. Cociná 10 minutos.','Agregá el atún escurrido y salá.','Herví los fideos el tiempo del paquete.','Mezclá con la salsa.']},
+ {id:'arroz-lentejas',n:'Arroz con lentejas y cebolla',t:40,i:{lentejas:50,arroz:60,cebolla:90,zanahoria:40,tomate:60,aceite:10,sal:2},
+  steps:['Herví las lentejas 15 minutos y reservalas con su agua.','Dorá la cebolla en tiras con aceite a fuego bajo hasta que caramelice.','Sumá el arroz, las lentejas con su agua y salá. Cociná tapado 18 minutos.','Serví con zanahoria rallada y tomate en cubos.']},
+ {id:'boniato-garbanzos',n:'Boniato asado con garbanzos',t:50,i:{boniato:260,garbanzos:70,tomate:80,lechuga:50,limon:15,aceite:10,sal:2},
+  steps:['Dejá los garbanzos en remojo desde la noche anterior y hervilos 45 minutos.','Cortá el boniato en gajos y horneálo con aceite y sal 35 minutos a 200 grados.','Mezclá los garbanzos con el tomate en cubos y la lechuga.','Serví todo junto con jugo de limón.']},
+ /* Recetario Cocina Uruguay (Intendencia de Montevideo, 2024). Gramos por porción calculados a partir de las cantidades del libro; pasos resumidos. */
+ {src:'book',id:'b-ramen',orig:6,n:'El ramen de Abril',t:120,i:{fideos:80,pechuga:35,pollo:37,cebolla:40,morron:15,huevo:8,ajo:3,soja:10,aceite:8,sal:2},
+  steps:['Marinalas la suprema en tiras y doralas en una sartén.','En la misma sartén salteá la cebolla y el morrón.','Herví el muslo con el huevo y las hierbas para hacer un caldo y reducilo.','Cociná los fideos al dente y serví todo junto con el caldo.']},
+ {src:'book',id:'b-albonditejas',orig:5,n:'Albonditejas de zanahoria con arroz superreforzado',t:60,i:{lentejas:32,zanahoria:38,avena:12,huevo:20,ajo:2,cebolla:24,morron:18,tomate:80,brocoli:40,pulpa:50,arroz:40,mijo:9,aceite:10,sal:2},
+  steps:['Cociná las zanahorias y mezclalas con las lentejas cocidas, el ajo, los huevos, la avena y las especias hasta formar una masa.','Formá bolitas.','Hacé un sofrito de verduras, sumá el tomate y el brócoli, y cociná las bolitas a fuego lento dentro de la salsa.','Cociná el arroz con el mijo, enjuagalo y condimentalo.']},
+ {src:'book',id:'b-lasana-multicolor',orig:6,n:'Lasaña multicolor',t:90,i:{harina:174,huevo:50,picada:167,cebolla:60,zanahoria:16,morron:45,ajo:5,zapallito:21,azucar:17,espinaca:55,jamon:25,dambo:33,leche:167,manteca:17,pulpa:67,rallado:10,aceite:10,sal:2},
+  steps:['Prepará la masa, dejala reposar, estirala en discos finos y hervilos brevemente.','Cociná por separado los rellenos de carne, de calabacín, de espinaca y de jamón con queso.','Hacé la salsa blanca y la pomarola.','Armá capas alternando masa y rellenos, cubrí con las salsas y horneá unos 30 minutos.']},
+ {src:'book',id:'b-albondigas-berenjena',orig:3,n:'Albóndigas de berenjenas',t:45,i:{berenjena:133,panrallado:22,rallado:15,ajo:3,pulpa:167,cebolla:40,tomate:67,muzzarella:20,papa:167,leche:42,manteca:33,aceite:10,sal:2},
+  steps:['Cociná las berenjenas con ajo, trituralas con las especias y el pan rallado, formá bolitas y doralas.','Hacé una salsa con cebolla, ajo, tomate y puré, y cociná las albóndigas dentro.','Prepará un puré de papas con leche, manteca y nuez moscada.','Serví con queso gratinado y albahaca.']},
+ {src:'book',id:'b-hamburguesa-quinoa',orig:5,n:'Hamburguesa de quinoa con ensalada',t:45,i:{quinoa:40,zanahoria:19,panrallado:6,huevo:20,rucula:6,pepino:40,palta:30,zapallito:20,choclo:60,aceite:10,sal:2},
+  steps:['Enjuagá la quinoa y cocinala en agua hasta que esté lista. Dejala enfriar.','Mezclala con zanahoria rallada, huevo, pan rallado y especias, y armá las hamburguesas.','Horneá las hamburguesas con un poco de aceite, y el calabacín en el mismo horno.','Armá la ensalada con rúcula, pepino, palta, choclo y huevo duro, y aliñala.']},
+ {src:'book',id:'b-tarta-brocoli',orig:4,n:'Tarta de brócoli',t:60,i:{brocoli:75,cebolla:38,zanahoria:10,harina:43,huevo:25,dambo:25,muzzarella:25,leche:50,aceite:23,sal:2},
+  steps:['Hacé una masa simple con harina, agua y aceite, y dejala reposar.','Cociná el brócoli y procesalo con la leche. Sofreí la cebolla, la zanahoria y el ajo.','Mezclá todo con la harina, los quesos y el huevo batido.','Volcá el relleno sobre la masa en una tartera y horneá.']},
+ {src:'book',id:'b-enrollado',orig:4,n:'Enrollado de vegetales',t:60,i:{zanahoria:24,zapallo:150,cebolla:30,espinaca:83,remolacha:20,morron:23,huevo:25,rallado:2,limon:3,aceite:4,semillas:3,sal:1},
+  steps:['Horneá la calabaza y media zanahoria, hacelas puré y extendelo en capa fina sobre film.','Rehogá la cebolla y la espinaca con el queso y las especias.','Distribuí el relleno, la zanahoria y la remolacha ralladas y los huevos duros sobre el puré, y enrollá ayudándote con el film.','Decorá con semillas y perejil, y serví con ensalada de hojas con limón.']},
+ {src:'book',id:'b-huevos-poche',orig:4,n:'Huevos poché con pesto de rúcula y maní y canastas de papa',t:45,i:{huevo:50,papa:150,almidon:20,rallado:20,aceite:47,zanahoria:143,ajo:2,cebolla:60,azucar:3,rucula:10,mani:18,sal:2},
+  steps:['Escalfá los huevos en agua con vinagre, haciendo un remolino para que queden firmes.','Mezclá la papa con el parmesano y el almidón, moldeá canastas y horneálas hasta dorar.','Procesá la zanahoria cocida con el ajo para el relleno, y caramelizá la cebolla con azúcar.','Procesá la rúcula con el maní y el aceite para el pesto. Armá el plato con el huevo y dos canastas rellenas.']},
+ {src:'book',id:'b-pizza-turca',orig:8,n:'Pizza turca',t:60,i:{harina:50,levadura:4,aceite:4,morron:4,tomate:25,lechuga:10,huevo:19,aceitunas:19,mayonesa:6,sal:2},
+  steps:['Activá la levadura con agua y azúcar, mezclala con la harina y la sal, y dejá leudar la masa.','Horneala en una asadera hasta que esté cocida pero sin dorar, y dejala enfriar.','Cortá en trozos chicos la lechuga, el morrón, el tomate, el huevo y las aceitunas.','Untá la masa con mayonesa o aceite con adobo, cubrí con todo y refrigerá unos minutos antes de servir.']},
+ {src:'book',id:'b-lasana-pollo',orig:6,n:'Lasaña de pollo y verduras',t:60,i:{pollo:37,tomate:33,cebolla:20,morron:15,zanahoria:32,berenjena:67,arroz:22,ajo:1,muzzarella:33,aceite:1,sal:1},
+  steps:['Salteá la cebolla, el morrón y el ajo, y sumá el pollo en cubos hasta dorarlo.','Cociná al vapor la zanahoria y la berenjena en rodajas y condimentalas.','En una fuente armá capas de verduras, arroz y pollo.','Cubrí con muzzarella y tomate, horneá hasta dorar y terminá con perejil.']},
+ {src:'book',id:'b-raviolones',orig:4,n:'Raviolones de verdura, ricota y nuez',t:60,i:{harina:75,huevo:38,aceite:22,mani:19,acelga:100,cebolla:60,nueces:25,quesocrema:19,crema:8,rallado:25,ricota:38,manteca:3,tomate:188,ajo:2,sal:2},
+  steps:['Hacé una masa con harina, huevos, aceite y maní molido, y amasala bien.','Blanqueá las hojas de remolacha, salteálas con cebolla y mezclalas con ricota, nueces, crema y quesos.','Cociná una salsa de tomate con cebolla y ajo.','Armá los raviolones, hervilos entre dos y tres minutos y serví con la salsa.']},
+ {src:'book',id:'b-calabacin-relleno',orig:4,n:'Calabacín relleno con chips de verduras',t:45,i:{picada:50,zapallito:63,papa:33,boniato:38,morron:23,cebolla:30,muzzarella:25,aceite:25,ajo:1,sal:1},
+  steps:['Horneá el calabacín cortado al medio, sin semillas y con aceite.','Salteá la carne con cebolla, morrón, ajo y condimentos.','Rellená el calabacín, volvelo al horno y sumá el queso al final.','Freí rodajas finas de papa y boniato para los chips.']},
+ {src:'book',id:'b-sandwich-ricota',orig:4,n:'Sándwich de ricota',t:30,i:{pan:80,ricota:50,cebolla:60,tomate:100,lechuga:20,pepino:40,manteca:25,aceite:10,mani:10,nueces:5,sal:2},
+  steps:['Dorá la ricota en cubos con manteca y tandoori masala.','Hacé una salsa de cebolla y tomate con las especias enteras, las castañas de cajú y sal, y cociná la ricota dentro.','Tostá el pan con manteca.','Rellenalo con lechuga, cebolla, pepino, granada, maní y la ricota.']},
+ {src:'book',id:'b-pascualina-remolacha',orig:6,n:'Pascualina de hojas de remolacha',t:60,i:{harina:40,huevo:50,aceite:15,verdeo:25,acelga:75,almidon:3,rallado:33,ajo:2,sal:2},
+  steps:['Mezclá los ingredientes secos, sumá el agua caliente con el aceite y amasá hasta tener una masa lisa. Dividila en dos.','Cociná las hojas de remolacha, escurrilas y picalas.','Combinalas con la cebolla de verdeo, el ajo, los huevos duros, el queso y la fécula.','Armá la tarta con base, relleno y tapa, pintala con huevo y horneá unos 25 minutos.']},
+ {src:'book',id:'b-entrana',orig:1,n:'Entraña con ensalada',t:20,i:{entrana:150,lechuga:30,tomate:200,morron:45,cebolla:38,zanahoria:30,remolacha:35,repollo:25,choclo:50,huevo:50,semillas:10,sal:1},
+  steps:['Lavá y cortá las verduras para comerlas crudas, y herví el huevo unos seis minutos.','Tostá las semillas en seco.','Cociná la entraña en sartén o plancha muy caliente hasta el punto que te guste.','Mezclá vinagre y mostaza con sal y pimienta para el aderezo. Cortá la carne en tiras y serví con la ensalada y el huevo.']},
+ {src:'book',id:'b-pastel-berenjenas',orig:4,n:'Pastel de berenjenas',t:30,i:{pechuga:25,berenjena:100,cebolla:30,puerro:25,morron:23,tomate:100,leche:125,almidon:8,rallado:8,aceite:10,ajo:2,sal:2},
+  steps:['Asá las berenjenas en plancha hasta que estén tiernas.','Herví el pollo con puerro y laurel, desmenuzalo y mezclalo con el sofrito de verduras.','Armá una capa de berenjena, pollo y tomate.','Cubrí con una salsa de leche y almidón y gratiná al horno.']},
+ {src:'book',id:'b-berenjenas-rellenas',orig:4,n:'Berenjenas rellenas de carne con zanahoria salteada',t:40,i:{berenjena:100,picada:125,cebolla:30,morron:11,pulpa:63,ajo:5,zanahoria:24,manteca:3,aceite:4,sal:2},
+  steps:['Cortá las berenjenas al medio, horneálas hasta que ablanden sin deshacerse y vacialas.','Cociná la carne con cebolla, morrón y ajo, y sumá la salsa de tomate y la pulpa de berenjena.','Rellená las mitades y gratinalas con queso.','Salteá la zanahoria en juliana con manteca y aceite, y serví al lado.']},
+ {src:'book',id:'b-lasana-zucchini',orig:4,n:'Lasaña de zucchinis',t:40,i:{picada:150,zapallito:188,acelga:125,cebolla:120,morron:23,dambo:100,ajo:2,aceite:10,sal:2},
+  steps:['Sofreí una cebolla, el morrón y el ajo, y sumá la carne con sus condimentos.','Cortá los zucchinis en láminas finas y caramelizá las cebollas restantes a fuego bajo.','En una asadera alterná capas de zucchini, carne, queso y cebolla.','Horneá a 180 grados hasta que el zucchini esté cocido.']},
+ {src:'book',id:'b-milanesas-pita',orig:6,n:'Milanesas de calabaza, avena y lentejas en pan de pita',t:75,i:{lentejas:30,zapallito:33,remolacha:13,zanahoria:16,huevo:25,lechuga:33,tomate:67,dambo:10,panrallado:22,avena:31,soja:3,papa:87,aceite:15,cebolla:20,morron:15,azucar:6,harina:40,levadura:2,sal:2},
+  steps:['Remojá y cociná los lentejones, y procesalos con las verduras cocidas y la avena hasta formar una pasta sazonada.','Rellená las milanesas con queso, empanalas con huevo y pan rallado y doralas.','Salteá las verduras en wok con azúcar y horneá las papas con aceite de oliva y perejil.','Horneá el pan de pita a temperatura alta para que se infle, y armá el sándwich.']},
+ {src:'book',id:'b-mix-ricota',orig:2,n:'Mix de verduras y ricota',t:60,i:{zanahoria:95,berenjena:100,cebolla:60,morron:45,papa:130,boniato:150,ricota:100,aceite:20,ajo:6,sal:2},
+  steps:['Cortá las verduras en cubos medianos, condimentalas con aceite y horneálas tapadas con papel aluminio.','Asá los dientes de ajo enteros envueltos en aluminio.','Dorá las rodajas de ricota en sartén con aceite y pimentón.','Serví la ricota junto con las verduras.']},
+ /* Meriendas saludables, Módulo 4: Recetas saludables. Gramos por porción según los pesos estipulados en el recetario; ref = aporte nutricional por porción que declara el recetario. */
+ {src:'mer',kind:'merienda',id:'m-pizza-vegetales',orig:8,n:'Pizza con vegetales',t:40,por:'1 triángulo',ref:{e:254,f:10,na:401},i:{harina:37.5,polvo:.8,leche:25,aceite:5.6,cebolla:16,morron:5.6,ajo:1,espinaca:20.6,tomate:50,huevo:18.8,muzzarella:18.8},
+  steps:['Mezclá la harina con el polvo de hornear y la sal, sumá la leche y el aceite y estirá la masa a mano en una asadera aceitada.','Picá la espinaca, la cebolla, el morrón y el ajo, y cortá los tomates en rodajas.','Distribuí las verduras sobre la masa, volcá los huevos batidos y cubrí con muzzarella.','Horneá hasta que el queso se derrita y espolvoreá con orégano.']},
+ {src:'mer',kind:'merienda',id:'m-pita-relleno',orig:18,n:'Pan de pita relleno de pollo',t:60,por:'1 unidad',ref:{e:233,f:5.9,na:208},i:{harina:26.7,levadura:1.4,aceite:2.8,pechuga:40,tomate:25,lechuga:25,quesocrema:25},
+  steps:['Disolvé la levadura en parte del agua tibia y dejala leudar. Sumala a la harina con sal, el resto del agua y el aceite.','Amasá hasta que quede lisa y dejala duplicar su volumen. Desgasificala y cortá bollitos de 50 g.','Estiralos y horneá a 180 grados unos 8 minutos hasta que se inflen, sin que tomen color.','Rellená cada pan con pollo cocido en tiras, verduras y queso crema.']},
+ {src:'mer',kind:'merienda',id:'m-wrap-pollo',orig:20,n:'Wrap de pollo y vegetales',t:60,por:'1 unidad',ref:{e:238,f:8.8,na:200},i:{harina:24,aceite:5,pechuga:40,zanahoria:25,lechuga:25,quesocrema:25},
+  steps:['Mezclá los ingredientes secos, sumá el aceite y el agua tibia de a poco y amasá hasta que la masa sea elástica. Dejala descansar 20 minutos.','Dividila en 20 bollitos y estiralos muy finos.','Cociná cada tortilla 20 segundos de cada lado en una plancha caliente, sin que se sequen, y tapalas con un repasador.','Rellená con pollo, verduras y queso crema.']},
+ {src:'mer',kind:'merienda',id:'m-tarta-verduras',orig:18,n:'Tarta de verduras',t:90,por:'1 unidad',ref:{e:284,f:11.8,na:378},i:{aceite:2.8,lechedesc:5.6,perejil:.6,harina:16.7,polvo:.6,dambo:5.6,zanahoria:5.6,brocoli:5.6,zapallo:5.6,huevo:8.3,yogur:11.1,almidon:.7},
+  steps:['Precociná las verduras. Licuá el aceite con la leche y las hierbas, y mezclalo con la harina y el polvo de hornear hasta formar una masa tierna. Refrigerala 20 minutos.','Batí los huevos y sumá las verduras, el queso, el yogur, la fécula disuelta y los condimentos.','Forrá un molde de 24 cm con la masa y volcá el relleno.','Horneá a 180 grados unos 30 minutos.']},
+ {src:'mer',kind:'merienda',id:'m-albondiguitas-pescado',p:1,n:'Albondiguitas de pescado',t:40,por:'3 unidades',ref:{e:297,f:11,na:318},i:{papa:100,merluza:62.5,huevo:12.5,perejil:3.8,panrallado:16,aceite:7.5},
+  steps:['Cociná las papas con cáscara, pelalas y hacé un puré.','Hervilas el pescado con laurel y limón, colalo y desmenuzalo.','Mezclalo con el puré, el huevo, la mostaza, el perejil y la sal. Formá albóndigas chicas y pasalas por pan rallado.','Horneá sobre una asadera aceitada a 180 grados unos 18 minutos, moviéndolas para que doren parejo.']},
+ {src:'mer',kind:'merienda',id:'m-albondigas-vegetales',orig:5,n:'Albóndigas de vegetales',t:40,por:'2 unidades',ref:{e:175,f:9,na:329},i:{zanahoria:114,espinaca:60,ajo:1,rallado:18,huevo:20,panrallado:20},
+  steps:['Rallá las zanahorias y cociná, escurrí y picá la espinaca.','Mezclá las verduras con el queso rallado, un huevo, el ajo y los condimentos, y sumá pan rallado hasta tener una masa.','Formá las albóndigas y empanalas.','Horneá 20 minutos en una asadera aceitada y enharinada.']},
+ {src:'mer',kind:'merienda',id:'m-barra-deliciosa',orig:15,n:'Barra deliciosa',t:40,por:'1 barra',ref:{e:236,f:14,na:40},i:{ricota:33,azucar:10,huevo:13.3,pasas:10.7,nueces:10,aceite:1},
+  steps:['Mezclá la ricota con el azúcar, los huevos, las pasas y las nueces picadas.','Volcá la mezcla en una asadera aceitada.','Horneá unos 15 minutos a temperatura moderada hasta que quede firme.','Desmoldá, cortá en barras y guardalas envueltas en la heladera.']},
+ {src:'mer',kind:'merienda',id:'m-bizcochitos-zanahoria',p:1,m:['merienda','desayuno'],n:'Bizcochitos de zanahoria',t:30,por:'3 unidades',ref:{e:226.9,f:10,na:25},i:{zanahoria:30,harina:20,polvo:1,azucar:15,aceite:10,huevo:5},
+  steps:['Rallá fina la zanahoria y mezclala con el azúcar.','Mezclá los secos, hacé un hueco y sumá el aceite, el huevo, la ralladura de limón y la zanahoria.','Formá una masa y poné cucharadas en una asadera aceitada y enharinada.','Horneá 15 minutos en horno precalentado.']},
+ {src:'mer',kind:'merienda',id:'m-budin-yogur',p:1,m:['merienda','desayuno'],n:'Budín de yogur',t:75,por:'1 rebanada',ref:{e:216,f:10,na:2.5},i:{yogur:13.3,azucar:10,harina:16,huevo:12,aceite:6.7,polvo:.2},
+  steps:['Precalentá el horno a 190 grados y mezclá el aceite, los huevos, la vainilla y el yogur.','Sumá los secos cernidos y batí hasta que quede parejo.','Volcá en un molde de budín aceitado y enharinado.','Horneá una hora, hasta que un cuchillo salga limpio, y desmoldá sobre una rejilla.']},
+ {src:'mer',kind:'merienda',id:'m-merengues',orig:10,n:'Merengues',t:10,por:'3 unidades',ref:{e:36,f:0,na:0},i:{clara:9,azucar:9},
+  steps:['Precalentá el horno a 100 grados.','Batí a baño María la clara, el azúcar y la vainilla con batidora a máxima potencia hasta formar picos.','Poné montoncitos con una cucharita sobre una chapa apenas aceitada.','Horneá a temperatura suave hasta que estén crocantes y secos.']},
+ {src:'mer',kind:'merienda',id:'m-bocaditos-pollo',p:1,n:'Bocaditos de pollo al horno',t:60,por:'4 unidades',ref:{e:186,f:8.9,na:320},i:{pechuga:70,huevo:10,perejil:1.5,leche:3,avena:10,aceite:3},
+  steps:['Limpiá la suprema y cortala en cubos o bastones.','Batí los huevos con la leche, condimentá con sal, pimienta y hierbas y maceralos 30 minutos en la heladera.','Escurrí bien y rebozá con avena.','Horneá sobre una chapa apenas aceitada a 180 grados unos 15 minutos.']},
+ {src:'mer',kind:'merienda',id:'m-tortilla-zapallito',orig:4,n:'Tortilla de papa y zapallito',t:40,por:'1 triángulo',ref:{e:372,f:16.7,na:543},i:{papa:112,zapallito:250,huevo:50,cebolla:35,aceite:11,perejil:7.5,rallado:3.8,sal:1},
+  steps:['Cortá los zapallitos en cubos, picá la cebolla y salteala, sumá los zapallitos y cociná hasta que pierdan el agua.','Cociná las papas hasta que estén tiernas.','Mezclá las verduras con los huevos batidos, la sal, la pimienta y el perejil.','Volcá en una asadera aceitada, espolvoreá con queso rallado y horneá a temperatura moderada hasta dorar.']},
+ {src:'mer',kind:'merienda',id:'m-espirales-crema',orig:20,n:'Espirales de crema con masa de levadura dulce',t:120,por:'1 unidad',ref:{e:219.4,f:5.2,na:144},i:{harina:26.5,azucar:13.5,levadura:1.5,huevo:10,aceite:3.8,lechedesc:10,leche:50,almidon:2.5,sal:.3},
+  steps:['Mezclá harina, sal y azúcar, desgranando la levadura. Sumá huevos, aceite y leche para formar una masa tierna que no se pegue.','Preparé la crema pastelera hirviendo la leche con parte del azúcar y espesándola con los huevos, la fécula y la harina, 2 minutos desde el hervor.','Estirá la masa, untala con la crema y enrollala para formar los espirales.','Dejalos leudar y horneá hasta que doren.']},
+ {src:'mer',kind:'merienda',id:'m-helado-yogur',p:1,n:'Helado de frutas y yogur',t:5,por:'1 vaso (200 cc)',ref:{e:85,f:.6,na:71},i:{yogur:100,fruta:100},
+  steps:['Lavá y desinfectá las frutas y llevalas al freezer una hora.','Licuá la fruta congelada con el yogur.','Serví en vasos.']},
+ {src:'mer',kind:'merienda',id:'m-granola',m:['merienda','desayuno'],n:'Granola',t:5,por:'½ taza (50 g)',ref:{e:243,f:15.2,na:37},i:{nueces:8.3,mani:13.3,pasas:8.3,pan:13.3,semillas:5},
+  steps:['Mezclá las nueces, el maní, las pasas, el pan desecado y triturado, y las semillas de lino y sésamo.','Guardala en un frasco de vidrio tapado, en un lugar seco y fresco.','Serví la porción en un cono de papel.']},
+ {src:'mer',kind:'merienda',id:'m-faina-zanahoria',orig:12,n:'Fainá de zanahoria',t:40,por:'1 rectángulo de 11 x 10 cm',ref:{e:152,f:4.8,na:178},i:{zanahoria:25,lechedesc:41.7,huevo:12.5,aceite:1.7,harina:20,rallado:12.5,polvo:.4},
+  steps:['Procesá la zanahoria cruda con el aceite, la leche y los huevos.','Incorporá el licuado a los secos cernidos y mezclá.','Extendé en una asadera aceitada.','Horneá a temperatura moderada hasta que esté cocida y gratinada.']},
+ {src:'mer',kind:'merienda',id:'m-torta-remolacha',orig:10,n:'Torta de remolacha y naranja',t:20,por:'1 rebanada',ref:{e:155,f:1,na:180},i:{huevo:10,aceite:6,azucar:15,remolacha:20,naranja:30,harina:36,polvo:1},
+  steps:['Cortá las remolachas peladas y las naranjas sin semillas.','Licuá los huevos con la remolacha, el aceite, la naranja y el azúcar.','Mezclá el licuado con la harina y el polvo de hornear cernidos.','Volcá en una asadera aceitada y enharinada y horneá.']},
+ {src:'mer',kind:'merienda',id:'m-pan-zapallo',p:1,m:['merienda','desayuno'],n:'Pan de zapallo',t:30,por:'1 rebanada',ref:{e:174,f:6,na:76},i:{zapallo:10,harina:18,aceite:4.5,azucar:15,polvo:.5},
+  steps:['Mezclá el puré de zapallo con el aceite y el azúcar.','Agregá los secos cernidos con la canela.','Volcá en un molde de pan aceitado.','Horneá a temperatura moderada.']},
+ {src:'mer',kind:'merienda',id:'m-galletitas-crocantes',orig:15,n:'Galletitas crocantes',t:30,por:'2 unidades',ref:{e:365,f:15,na:160},i:{huevo:6.7,aceite:6.7,azucar:10,harina:10,avena:10,manzana:20,polvo:.4,sal:.2},
+  steps:['Batí ligeramente los huevos y sumá el aceite, la vainilla, la ralladura de limón y el azúcar.','Mezclá la harina, el polvo de hornear, la avena, la manzana rallada y la sal, y agregalo de a poco a lo anterior.','Poné cucharitas de la mezcla en una chapa aceitada.','Horneá 20 minutos a 180 grados y guardalas en un frasco de vidrio.']},
+ {src:'mer',kind:'merienda',id:'m-pan-espinaca',m:['merienda','desayuno'],n:'Pan de espinaca',t:60,por:'2 rodajas',ref:{e:261,f:11,na:83},i:{espinaca:10.4,huevo:6.3,aceite:2,leche:2,harina:10,rallado:1.9,polvo:.4},
+  steps:['Lavá los huevos y la espinaca y licuálos con el aceite y la leche.','Mezclá los ingredientes secos y agregá el licuado.','Volcá en un molde de 11 x 27 cm aceitado y enharinado.','Horneá unos 40 minutos y rellená las rodajas a gusto.']},
+ {src:'mer',kind:'merienda',id:'m-trifle',p:1,m:['merienda','desayuno'],n:'Trifle de yogur, fruta y granola',t:5,por:'1 vaso',ref:{e:246,f:5.2,na:83},i:{yogur:100,fruta:100,granola:25},
+  steps:['Lavá y cortá la fruta.','En un vaso poné la mitad de la fruta, la mitad del yogur y la mitad de la granola.','Repetí las capas.','Armalo en el momento para que la granola no se humedezca.']},
+ {src:'mer',kind:'merienda',id:'m-mix-crocante',orig:10,n:'Mix crocante',t:5,por:'½ taza (45 g)',ref:{e:188,f:7.3,na:118},i:{pasas:10,copos:20,mani:15},
+  steps:['Mezclá las pasas, los copos de maíz y el maní tostado.','Guardalo en un frasco de vidrio tapado, en un lugar seco y fresco.','Serví la porción en un cono de papel.']},
+ {src:'mer',kind:'merienda',id:'m-scones-sabrosos',orig:20,n:'Scones sabrosos',t:30,por:'3 unidades',ref:{e:225,f:11.8,na:150},i:{harina:34,aceite:10,polvo:1.4,perejil:2,huevo:7,leche:14,sal:.4},
+  steps:['Mezclá el aceite, el huevo y la leche, y sumá las hierbas.','Incorporá los secos cernidos y formá una masa tierna.','Estirala de 2 cm de espesor y cortá círculos de 4 cm.','Horneá sobre una chapa aceitada a 230 grados unos 12 minutos.']},
+ {src:'mer',kind:'merienda',id:'m-torta-mandarina',orig:12,n:'Torta de mandarina',t:45,por:'1 rebanada',ref:{e:243,f:6.3,na:180},i:{harina:30,polvo:.8,azucar:12.5,huevo:8.3,mandarina:25,aceite:4.2},
+  steps:['Lavá las mandarinas y licuálas peladas y sin semillas con la cáscara de una, los huevos, el azúcar y el aceite.','Mezclá la harina con el polvo de hornear.','Uní los secos con el licuado hasta que quede homogéneo.','Horneá en una tortera aceitada y enharinada, a 180 grados por 30 minutos.']},
+ {src:'mer',kind:'merienda',id:'m-magdalenas',p:1,m:['merienda','desayuno'],n:'Magdalenas de la Abu',t:40,por:'1 unidad',ref:{e:110,f:3.5,na:76},i:{harina:12,polvo:.3,azucar:7.5,aceite:2.5,leche:5,huevo:7.5,fruta:5},
+  steps:['Precalentá el horno a 190 grados. Batí ligeramente los huevos, el aceite, la leche y la vainilla.','Mezclá la fruta picada con los secos cernidos para que se cubra de harina.','Uní las dos mezclas.','Llená hasta la mitad moldecitos aceitados y horneá de 15 a 20 minutos.']},
+ {src:'mer',kind:'merienda',id:'m-scones-vainilla',p:1,m:['merienda','desayuno'],n:'Scones de vainilla',t:40,por:'3 unidades',ref:{e:265.5,f:10.7,na:158.5},i:{harina:28.6,azucar:14.3,aceite:10,polvo:1.4,lechedesc:21.4,sal:.4},
+  steps:['Cerní los ingredientes secos.','Mezclá la leche, el aceite y la vainilla y uní con los secos hasta formar una masa muy tierna.','Estirala de 2 cm y cortá círculos de 4 cm.','Horneá en horno precalentado a 230 grados unos 12 minutos.']},
+ {src:'mer',kind:'merienda',id:'m-tarta-jamon-queso',orig:8,n:'Tarta de jamón y queso',t:40,por:'1 triángulo',i:{aceite:6,lechedesc:17,perejil:1.9,harina:37.5,polvo:1.3,dambo:31,jamon:19,huevo:19,yogur:25,almidon:1.9},
+  steps:['Licuá el aceite, la leche y las hierbas, y mezclalos con la harina y el polvo de hornear hasta formar una masa tierna. Refrigerala 20 minutos.','Batí los huevos y sumá el jamón, el queso, el yogur, la fécula disuelta y los condimentos.','Forrá un molde de 24 cm con la masa y volcá el relleno.','Horneá a 180 grados unos 35 minutos.']},
+ {src:'mer',kind:'merienda',id:'m-muffins-salados',p:1,m:['merienda','desayuno'],n:'Muffins salados de jamón y queso',t:30,por:'1 unidad',ref:{e:156,f:8.6,na:97.7},i:{harina:16.7,polvo:.3,aceite:5.6,lechedesc:11,huevo:5.6,jamon:5.6,rallado:2.5},
+  steps:['Batí ligeramente los huevos y sumá el aceite y la leche.','Cerní la harina con el polvo de hornear y los condimentos, y agregá el jamón y el queso.','Incorporá de a poco los líquidos a los secos.','Llená los moldes hasta dos tercios y horneá unos 15 minutos a 190 grados.']},
+ {src:'mer',kind:'merienda',id:'m-torta-citrica',orig:8,n:'Torta cítrica',t:60,por:'1 triángulo',ref:{e:250.6,f:4,na:34.9},i:{harina:37.5,polvo:1.3,azucar:19,huevo:19,lechedesc:12.5,aceite:3.8,naranja:15},
+  steps:['Cerní los ingredientes secos.','Batí los huevos con el azúcar hasta que estén espumosos y sumá la leche, el aceite y los jugos.','Mezclá con los secos de forma envolvente y agregá las ralladuras.','Horneá en una tortera de 24 cm a 180 grados por 40 minutos, dejá enfriar y desmoldá.']},
+ {src:'mer',kind:'merienda',id:'m-pastel-crema',n:'Pastel con crema pastelera',t:90,por:'1 porción',ref:{e:314,f:6.8,na:49},i:{harina:29.2,polvo:.8,azucar:25,huevo:12.5,leche:94,aceite:4.2,almidon:4.2},
+  steps:['Cerní los secos, mezclá el huevo con el aceite, el azúcar, la vainilla y la ralladura, y uní sin amasar. Reposá la masa 30 minutos en la heladera.','Hacé la crema pastelera con la leche, el azúcar, la harina, la fécula, la vainilla y los huevos.','Forrá una tortera de 24 cm con parte de la masa, poné la crema y cubrí con el resto.','Pintá con huevo, espolvoreá con azúcar y horneá a 180 grados unos 30 minutos.']},
+ {"id": "d-huevos-palta", "n": "Huevos revueltos con palta y tomate", "t": 10, "kind": "desayuno", "m": ["desayuno"], "i": {"huevo": 100, "palta": 60, "tomate": 70, "aceite": 5, "sal": 1}, "steps": ["Cortá el tomate en cubos y la palta en láminas.", "Batí los huevos con sal y cocinalos revolviendo en una sartén con aceite a fuego bajo.", "Serví los huevos con el tomate y la palta."]},
+ {"id": "d-yogur-semillas", "n": "Yogur con fruta, nueces y semillas", "t": 5, "kind": "desayuno", "m": ["desayuno"], "i": {"yogur": 170, "fruta": 100, "nueces": 15, "semillas": 10}, "steps": ["Poné el yogur en un bowl.", "Sumá la fruta cortada.", "Terminá con las nueces picadas y las semillas."]},
+ {"id": "d-arroz-leche", "n": "Arroz con leche", "t": 35, "kind": "desayuno", "m": ["desayuno"], "i": {"arroz": 40, "leche": 250, "azucar": 15}, "steps": ["Hervilo el arroz en agua unos 10 minutos y escurrilo.", "Cocinalo con la leche y el azúcar a fuego bajo, revolviendo, hasta que espese, unos 20 minutos.", "Servilo tibio o frío."]},
+ {"id": "d-polenta-cremosa", "n": "Polenta cremosa con queso", "t": 15, "kind": "desayuno", "m": ["desayuno"], "i": {"polenta": 40, "leche": 200, "rallado": 15, "sal": 1}, "steps": ["Calentá la leche con sal.", "Agregá la polenta en forma de lluvia, revolviendo, y cociná 5 a 8 minutos.", "Sumá el queso rallado y serví caliente."]},
+ {"id": "d-licuado-banana-leche", "n": "Licuado de banana y leche", "t": 5, "kind": "desayuno", "m": ["desayuno"], "i": {"banana": 120, "leche": 250}, "steps": ["Pelá la banana y cortala en rodajas.", "Licuala con la leche bien fría.", "Serví enseguida."]},
+ {"id": "d-fruta-mani", "n": "Fruta con maní y semillas", "t": 5, "kind": "desayuno", "m": ["desayuno"], "i": {"fruta": 150, "mani": 20, "semillas": 10}, "steps": ["Cortá la fruta en cubos.", "Servila con el maní y las semillas por encima."]},
+ {"id": "d-avena-banana-nueces", "n": "Avena con banana y nueces", "t": 10, "kind": "desayuno", "m": ["desayuno"], "i": {"avena": 40, "banana": 100, "nueces": 15}, "steps": ["Cociná la avena con agua unos 6 minutos, revolviendo.", "Sumá la banana en rodajas y las nueces picadas."]},
+ {"id": "d-tostada-palta-tomate", "n": "Tostada con palta y tomate", "t": 8, "kind": "desayuno", "m": ["desayuno"], "i": {"pan": 60, "palta": 60, "tomate": 60, "limon": 5, "sal": 1}, "steps": ["Tostá el pan.", "Pisá la palta con limón y sal y untala.", "Sumá el tomate en rodajas."]},
+ {"id":"d-tostada-palta","n":"Tostada con palta y huevo","t":10,"kind":"desayuno","m":["desayuno"],"i":{"pan":60,"palta":50,"huevo":50,"limon":5,"sal":1},"steps":["Tostá el pan.","Pisá la palta con unas gotas de limón y sal, y untala en la tostada.","Cociná el huevo a la plancha o poché y apoyalo arriba."]},
+ {"id":"d-avena-manzana","n":"Avena cocida con manzana","t":10,"kind":"desayuno","m":["desayuno"],"i":{"avena":40,"leche":200,"manzana":100,"miel":8},"steps":["Calentá la leche con la avena, revolviendo, unos 6 minutos.","Rallá o cortá la manzana en cubitos y sumala al final.","Endulzá con la miel y serví tibio."]},
+ {"id":"d-yogur-granola","n":"Yogur con granola y fruta","t":5,"kind":"desayuno","m":["desayuno"],"i":{"yogur":170,"granola":30,"fruta":100},"steps":["Poné el yogur en un bowl.","Cortá la fruta y repartila arriba.","Terminá con la granola justo antes de comer para que quede crocante."]},
+ {"id":"d-tostada-ricota-miel","n":"Tostadas con ricota, banana y miel","t":5,"kind":"desayuno","m":["desayuno"],"i":{"pan":60,"ricota":50,"banana":60,"miel":10},"steps":["Tostá el pan.","Untá la ricota y cubrí con rodajas de banana.","Agregá un hilo de miel."]},
+ {"id":"d-licuado-banana","n":"Licuado de banana y avena","t":5,"kind":"desayuno","m":["desayuno"],"i":{"leche":250,"banana":120,"avena":20,"miel":5},"steps":["Pelá la banana y cortala en trozos.","Licuá todo con la leche bien fría hasta que quede parejo.","Tomalo enseguida."]},
+ {"id":"d-panqueques-avena","n":"Panqueques de avena y banana","t":20,"kind":"desayuno","m":["desayuno"],"i":{"avena":40,"banana":100,"huevo":50,"leche":60,"aceite":3},"steps":["Procesá o pisá la banana y mezclala con el huevo, la avena y la leche.","Dejá reposar 5 minutos.","Cociná cucharadas de mezcla en una sartén apenas aceitada, 2 minutos de cada lado."]},
+ {"id":"d-huevos-revueltos","n":"Huevos revueltos con tostadas","t":10,"kind":"desayuno","m":["desayuno"],"i":{"huevo":100,"pan":60,"manteca":5,"tomate":60,"sal":1},"steps":["Batí los huevos con sal.","Derretí la manteca y cociná a fuego bajo moviendo hasta que cuajen suave.","Serví con pan tostado y tomate en rodajas."]},
+ {"id":"d-tostado","n":"Tostado de jamón y queso","t":10,"kind":"desayuno","m":["desayuno"],"i":{"pan":80,"jamon":30,"dambo":30,"manteca":3},"steps":["Armá el sándwich con el jamón y el queso.","Untá apenas la manteca por fuera.","Doralo en una sartén o plancha de ambos lados hasta que el queso se derrita."]},
+ {"id":"d-porridge-nueces","n":"Porridge de avena con pasas y nueces","t":12,"kind":"desayuno","m":["desayuno"],"i":{"avena":45,"leche":220,"pasas":15,"nueces":10},"steps":["Cociná la avena en la leche a fuego bajo, revolviendo, 8 minutos.","Sumá las pasas al final.","Serví con las nueces picadas arriba."]},
+ {"id":"d-tostada-quesocrema","n":"Tostada con queso crema, tomate y pepino","t":5,"kind":"desayuno","m":["desayuno"],"i":{"pan":60,"quesocrema":30,"tomate":60,"pepino":40},"steps":["Tostá el pan y untalo con queso crema.","Cortá el tomate y el pepino en rodajas finas y apoyalos arriba.","Salpimentá a gusto."]},
+ {"id":"d-bowl-yogur-avena","n":"Bowl de yogur, avena y banana","t":5,"kind":"desayuno","m":["desayuno"],"i":{"yogur":200,"avena":25,"banana":80,"semillas":8},"steps":["Mezclá el yogur con la avena y dejala unos minutos para que se ablande.","Sumá la banana en rodajas.","Espolvoreá con las semillas."]},
+ {"id":"d-torrejas","n":"Torrejas con fruta","t":15,"kind":"desayuno","m":["desayuno"],"i":{"pan":80,"huevo":50,"leche":60,"azucar":5,"aceite":5,"fruta":80},"steps":["Batí el huevo con la leche y el azúcar.","Remojá las rebanadas de pan de un lado y del otro.","Doralas en una sartén con aceite, 2 minutos por lado, y serví con fruta cortada."]},
+ {"id":"estofado-carne","n":"Estofado de carne con papas","t":80,"m":["almuerzo"],"i":{"nalga":130,"papa":150,"zanahoria":60,"cebolla":50,"pulpa":60,"aceite":8,"sal":2},"steps":["Cortá la carne en cubos y sellala en aceite bien caliente.","Sumá la cebolla, la zanahoria y la pulpa, y cubrí con agua.","Cociná tapado a fuego bajo 40 minutos, agregá las papas en cubos y seguí 25 minutos más."]},
+ {"id":"pollo-limon-arroz","n":"Pollo al limón con arroz y zanahoria","t":50,"m":["almuerzo"],"i":{"pollo":250,"arroz":60,"limon":20,"zanahoria":60,"aceite":8,"sal":2},"steps":["Marinalo con jugo de limón, sal y un chorrito de aceite.","Dorá los trozos en una cacerola y retiralos.","En la misma grasa sumá el arroz y la zanahoria rallada con el doble de agua, devolvé el pollo y cociná tapado 25 minutos."]},
+ {"id":"canelones-espinaca","n":"Canelones de espinaca y ricota","t":75,"m":["almuerzo"],"i":{"harina":45,"huevo":25,"espinaca":90,"ricota":70,"pulpa":100,"rallado":10,"aceite":5,"sal":2},"steps":["Hacé las tapas con la harina, el huevo y agua, estiralas finas y cortalas en rectángulos.","Mezclá la espinaca cocida y escurrida con la ricota y rellená.","Enrollá, cubrí con la pulpa y el queso rallado y horneá 25 minutos a 200 grados."]},
+ {"id":"cazuela-garbanzos","n":"Cazuela de garbanzos y zapallo","t":60,"m":["almuerzo"],"i":{"garbanzos":65,"zapallo":150,"cebolla":50,"tomate":80,"aceite":8,"sal":2},"steps":["Dejá los garbanzos en remojo desde la noche anterior y hervilos 45 minutos.","Rehogá la cebolla, sumá el zapallo en cubos y el tomate.","Agregá los garbanzos con un poco de su caldo y cociná 15 minutos."]},
+ {"id":"entrana-ensalada-papa","n":"Entraña con ensalada de papa y remolacha","t":35,"m":["almuerzo"],"i":{"entrana":150,"papa":120,"remolacha":60,"huevo":50,"aceite":8,"sal":2},"steps":["Herví las papas, la remolacha y el huevo.","Cortalos en cubos y mezclalos con aceite y sal.","Cociná la entraña en plancha bien caliente 3 minutos por lado y dejala reposar antes de cortar."]},
+ {"id":"hamburguesas-lentejas","n":"Hamburguesas de lentejas con ensalada","t":45,"m":["almuerzo"],"i":{"lentejas":60,"cebolla":40,"zanahoria":40,"huevo":25,"panrallado":20,"aceite":10,"lechuga":40,"tomate":60},"steps":["Herví las lentejas hasta que estén blandas y escurrilas.","Procesalas con la cebolla y la zanahoria rallada, el huevo y el pan rallado hasta formar una masa.","Formá las hamburguesas, doralas en la sartén y serví con lechuga y tomate."]},
+ {"id":"sopa-verduras-fideos","n":"Sopa de verduras con fideos","t":35,"m":["cena"],"i":{"zapallo":80,"zanahoria":60,"papa":80,"puerro":40,"fideos":30,"aceite":5,"sal":2,"rallado":8},"steps":["Cortá las verduras en cubos chicos y rehogalas 5 minutos en aceite.","Cubrí con agua y cociná 20 minutos.","Sumá los fideos los últimos 8 minutos y serví con queso rallado."]},
+ {"id":"tortilla-espinaca","n":"Tortilla de espinaca y papa","t":30,"m":["cena"],"i":{"huevo":150,"espinaca":100,"cebolla":40,"papa":100,"aceite":10,"sal":2},"steps":["Dorá la papa en cubitos y la cebolla en aceite hasta que estén tiernas.","Sumá la espinaca picada y cociná 2 minutos.","Volcá los huevos batidos con sal y cociná tapado, dando vuelta a mitad de cocción."]},
+ {"id":"tarta-zapallitos","n":"Tarta de zapallitos y muzzarella","t":60,"m":["cena"],"i":{"harina":60,"aceite":20,"zapallito":200,"huevo":50,"muzzarella":40,"cebolla":30,"sal":2},"steps":["Armá la masa con la harina, el aceite, sal y agua fría, y forrá una tartera.","Rehogá la cebolla y el zapallito en rodajas.","Mezclalos con el huevo y la muzzarella, volcá sobre la masa y horneá 35 minutos a 190 grados."]},
+ {"id":"omelette-jamon-queso","n":"Omelette de jamón y queso con ensalada","t":15,"m":["cena"],"i":{"huevo":150,"dambo":30,"jamon":30,"tomate":80,"lechuga":40,"aceite":6},"steps":["Batí los huevos con una pizca de sal.","Cociná en sartén aceitada a fuego medio y rellená con el jamón y el queso.","Doblá y serví con ensalada de tomate y lechuga."]},
+ {"id":"pizza-casera","n":"Pizza casera de muzzarella","t":75,"m":["cena"],"i":{"harina":90,"levadura":3,"aceite":8,"pulpa":60,"muzzarella":70,"tomate":40,"aceitunas":10,"sal":2},"steps":["Amasá la harina con la levadura, sal, aceite y agua tibia y dejá leudar 45 minutos.","Estirá la masa en una placa y cubrí con la pulpa.","Agregá la muzzarella, el tomate en rodajas y las aceitunas, y horneá 15 minutos a 220 grados."]},
+ {"id":"ensalada-quinoa","n":"Ensalada de quinoa, palta y atún","t":30,"m":["cena"],"i":{"quinoa":60,"palta":60,"tomate":80,"pepino":60,"atun":50,"limon":10,"aceite":8},"steps":["Enjuagá la quinoa y hervila 15 minutos con el doble de agua; dejala enfriar.","Cortá la palta, el tomate y el pepino.","Mezclá todo con el atún y condimentá con limón y aceite."]},
+ {"id":"sandwich-pollo-palta","n":"Sándwich tibio de pollo y palta","t":20,"m":["cena"],"i":{"pan":100,"pechuga":100,"palta":40,"tomate":50,"lechuga":20,"aceite":4},"steps":["Cociná la pechuga en tiras en una sartén con aceite y sal.","Pisá la palta y untala en el pan.","Armá con el pollo, el tomate y la lechuga."]},
+ {"id":"brocoli-gratinado","n":"Brócoli gratinado con huevo","t":30,"m":["cena"],"i":{"brocoli":200,"huevo":100,"rallado":15,"panrallado":10,"aceite":5},"steps":["Herví el brócoli 5 minutos y escurrilo.","Pasalo a una fuente con aceite, repartí los huevos batidos por arriba.","Cubrí con queso rallado y pan rallado y gratinó 15 minutos a 200 grados."]},
+ {"id":"p-deditos-pollo","n":"Deditos de pollo al horno","t":35,"m":["almuerzo","cena"],"p":true,"i":{"pechuga":120,"panrallado":25,"huevo":25,"rallado":8,"aceite":8,"sal":1},"steps":["Cortá la pechuga en tiras anchas.","Pasalas por huevo batido y luego por el pan rallado mezclado con el queso.","Horneálas en placa aceitada 20 minutos a 200 grados, dándolas vuelta una vez."]},
+ {"id":"p-mini-pizzas","n":"Mini pizzas de pan","t":15,"m":["cena","merienda"],"p":true,"i":{"pan":80,"pulpa":30,"muzzarella":30,"jamon":15},"steps":["Abrí el pan y untá con la pulpa.","Agregá el jamón en trocitos y la muzzarella.","Gratiná en el horno hasta que el queso se derrita."]},
+ {"id":"p-fideos-zanahoria","n":"Fideos con salsa de zanahoria","t":30,"m":["almuerzo","cena"],"p":true,"i":{"fideos":70,"zanahoria":80,"pulpa":60,"cebolla":20,"aceite":6,"rallado":8,"sal":1},"steps":["Rehogá la cebolla y la zanahoria rallada en aceite.","Sumá la pulpa y cociná 12 minutos; procesá si querés una salsa lisa.","Mezclá con los fideos hervidos y espolvoreá con queso."]},
+ {"id":"p-bocaditos-arroz","n":"Bocaditos de arroz y queso","t":40,"m":["almuerzo","cena"],"p":true,"i":{"arroz":60,"muzzarella":30,"huevo":25,"panrallado":15,"zanahoria":30,"aceite":6,"sal":1},"steps":["Herví el arroz y dejalo entibiar.","Mezclalo con el huevo, la zanahoria rallada fina y la muzzarella en cubitos.","Formá bolitas, pasalas por pan rallado y horneá 20 minutos a 200 grados."]},
+ {"id":"p-panqueques-banana","n":"Panqueques de banana","t":20,"kind":"merienda","m":["desayuno","merienda"],"p":true,"i":{"harina":40,"leche":100,"huevo":25,"banana":60,"aceite":4},"steps":["Pisá la banana y mezclala con el huevo y la leche.","Incorporá la harina hasta lograr una masa fluida.","Cociná en sartén aceitada y servilos enrollados."]},
+ {"id":"p-brochetas-fruta","n":"Brochetas de fruta con yogur","t":10,"kind":"merienda","m":["merienda"],"p":true,"i":{"fruta":120,"banana":50,"yogur":100,"miel":5},"steps":["Cortá la fruta en trozos del tamaño de un bocado.","Ensartalas en palitos sin punta.","Serví con el yogur mezclado con miel para mojar."]},
+ {"id":"p-sandwichitos","n":"Sandwichitos de jamón y queso en cortantes","t":10,"kind":"merienda","m":["merienda","desayuno"],"p":true,"i":{"pan":70,"jamon":25,"dambo":25,"quesocrema":10},"steps":["Untá el pan con queso crema y armá con el jamón y el queso.","Cortalos con moldes de formas divertidas.","Servilos enseguida o envolvelos para la mochila."]},
+ {"id":"p-tostada-carita","n":"Tostada con carita","t":10,"kind":"merienda","m":["desayuno","merienda"],"p":true,"i":{"pan":60,"quesocrema":25,"tomate":30,"pepino":30,"aceitunas":6},"steps":["Tostá el pan y untalo con queso crema.","Armá ojos, nariz y boca con rodajas de tomate, pepino y aceitunas.","Que los chicos terminen de decorar a su gusto."]},
+ {"id":"p-pure-boniato-pollo","n":"Puré de boniato y zanahoria con pollo desmenuzado","t":35,"m":["almuerzo","cena"],"p":true,"i":{"boniato":150,"zanahoria":50,"pechuga":80,"aceite":5,"leche":30,"sal":1},"steps":["Herví el boniato y la zanahoria hasta que estén bien tiernos.","Pisalos con la leche y el aceite hasta lograr un puré cremoso.","Cociná la pechuga, desmenuzala y mezclala con el puré."]},
+ {"id":"p-muffins-banana","n":"Muffins de banana y avena","t":35,"kind":"merienda","m":["merienda","desayuno"],"p":true,"i":{"avena":25,"harina":25,"banana":80,"huevo":25,"aceite":8,"azucar":8,"polvo":1.5,"leche":30},"steps":["Pisá las bananas y mezclalas con el huevo, el aceite, el azúcar y la leche.","Incorporá la avena, la harina y el polvo de hornear.","Repartí en moldes y horneá 20 minutos a 180 grados."]},
+ {"id":"p-galletitas-avena","n":"Galletitas de avena y banana","t":25,"kind":"merienda","m":["merienda"],"p":true,"i":{"avena":40,"banana":70,"pasas":10,"aceite":3},"steps":["Pisá la banana y mezclala con la avena, las pasas y el aceite.","Formá bolitas aplastadas sobre una placa.","Horneá 15 minutos a 180 grados."]},
+ {"id":"p-helado-banana","n":"Helado de banana y cacao","t":5,"kind":"merienda","m":["merienda"],"p":true,"i":{"banana":150,"cacao":5,"yogur":60},"steps":["Cortá las bananas en rodajas y congelalas desde antes.","Procesalas con el yogur y el cacao hasta que queden cremosas.","Comelo enseguida o llevalo un rato al freezer."]},
+ {"id":"p-leche-cacao-tostada","n":"Leche con cacao y tostada con manteca","t":8,"kind":"merienda","m":["desayuno","merienda"],"p":true,"i":{"leche":200,"cacao":8,"azucar":6,"pan":40,"manteca":5},"steps":["Calentá la leche y disolvé el cacao con el azúcar.","Tostá el pan y untalo con la manteca.","Serví tibio."]},
+ {"id":"p-tortillitas-zapallito","n":"Tortillitas de zapallito","t":25,"m":["almuerzo","cena"],"p":true,"i":{"zapallito":120,"huevo":25,"harina":25,"rallado":8,"aceite":8},"steps":["Rallá el zapallito y exprimilo bien.","Mezclalo con el huevo, la harina y el queso.","Cociná cucharadas de mezcla en una sartén aceitada hasta que doren."]}
+];
+
+
+var STORES = [
+ {id:'avg',n:'Promedio de mercado',f:1},{id:'frog',n:'Frog',f:1.1},{id:'kinko',n:'Kinko',f:1.12},{id:'disco',n:'Disco',f:1.03},{id:'devoto',n:'Devoto',f:1.03},
+ {id:'geant',n:'Géant',f:.99},{id:'inglesa',n:'Tienda Inglesa',f:1.08},{id:'tata',n:'Ta-Ta',f:1.02},
+ {id:'dorado',n:'El Dorado',f:.97},{id:'macro',n:'Macromercado',f:.9},{id:'barrio',n:'Autoservicio de barrio',f:1.05}
+];
+var DIETS = [['balanced','Balanceada'],['eco','Económica'],['veg','Vegetariana'],['vegan','Vegana'],['protein','Alta en proteína'],['light','Liviana']];
+var ALLERGENS = ['gluten','lácteos','huevo','frutos secos','pescado','soja'];
+var DAYS = ['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];
+var MEALS = [['desayuno','Desayuno'],['almuerzo','Almuerzo'],['merienda','Merienda'],['cena','Cena']];
+var KEY = 'la-olla-v4';
+
+/* ============ LÓGICA ============ */
+var GLUTEN_X={soja:1,copos:1,granola:1,galletitas:1,galletitasagua:1};
+function GLUTEN_ING(k){ return ING[k].a==='gluten'||!!GLUTEN_X[k]; }
+var SUGAR_ING={azucar:1,miel:1,dulceleche:1,mermelada:1,copos:1,ketchup:1,pasas:1,galletitas:1};
+var BADGES={
+ cel:['Sin TACC','<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#fff" stroke="#b45309" stroke-width="2"/><path d="M12 19V8M12 8c-2-1-2-3 0-4 2 1 2 3 0 4zM12 12c-2-1-4-1-5 1 2 1 4 1 5-1zM12 12c2-1 4-1 5 1-2 1-4 1-5-1zM12 16c-2-1-4-1-5 1 2 1 4 1 5-1zM12 16c2-1 4-1 5 1-2 1-4 1-5-1z" fill="none" stroke="#b45309" stroke-width="1.2"/><path d="M4.5 4.5l15 15" stroke="#b91c1c" stroke-width="2.4"/></svg>'],
+ dia:['Para diabéticos','<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#fff" stroke="#1d4ed8" stroke-width="4"/></svg>'],
+ veg:['Vegana','<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#15803d"/><path d="M6.5 16.5c0-5.5 4-9 11-9 0 6.500-3.500 10.500-8.500 9.500" fill="#fff"/><path d="M6.5 17.5c3-4 6-6 9-7" stroke="#15803d" stroke-width="1.2" fill="none"/></svg>']
+};
+function badges(r,full){
+  return ['cel','dia','veg'].filter(function(k){return r.apto&&r.apto[k];}).map(function(k){
+    return '<span class="bd" role="img" aria-label="'+BADGES[k][0]+'" title="'+BADGES[k][0]+'">'+BADGES[k][1]+(full?'<b>'+BADGES[k][0]+'</b>':'')+'</span>'; }).join('');
+}
+var RB = {}; RECIPES.forEach(function(r){ RB[r.id]=r; deriveRecipe(r); });
+function deriveRecipe(r){
+  var kinds={}, al={}, n={e:0,p:0,f:0,c:0};
+  Object.keys(r.i).forEach(function(k){
+    var x=ING[k], g=r.i[k];
+    kinds[x.k]=1; if(x.a) al[x.a]=1;
+    n.e+=g/100*x.e; n.p+=g/100*x.p; n.f+=g/100*x.f; n.c+=g/100*x.c;
+  });
+  r.nutCalc={e:n.e,p:n.p,f:n.f,c:n.c};
+  if(r.ref){ n.e=r.ref.e; if(r.ref.f!=null) n.f=r.ref.f; if(r.ref.na!=null) n.na=r.ref.na; }
+  r.nut=n; r.allergens=Object.keys(al); if(!r.src) r.src='own';
+  r.small=(r.kind==='merienda'||r.kind==='desayuno');
+  if(!r.m) r.m=r.small?[r.kind]:['almuerzo','cena'];
+  var nv=false, gl=false, az=false;
+  Object.keys(r.i).forEach(function(k){ if(ING[k].nv) nv=true; if(GLUTEN_ING(k)) gl=true; if(SUGAR_ING[k]) az=true; });
+  r.diet = (kinds.meat||kinds.fish) ? 'omni' : (kinds.dairy||kinds.egg||nv) ? 'veg' : 'vegan';
+  r.apto={cel:!gl, dia:!az && n.c<=60, veg:r.diet==='vegan'};
+}
+function hash(s){ var x=2166136261; for(var i=0;i<s.length;i++){ x^=s.charCodeAt(i); x=Math.imul(x,16777619); } return ((x>>>0)%1000)/1000; }
+function storeById(id){ return STORES.filter(function(s){return s.id===id;})[0]||STORES[0]; }
+var PRICES=null, STORES_EJEMPLO=STORES.slice();
+function realPrice(ing, storeId){
+  if(!PRICES) return null;
+  var v=null;
+  if(storeId!=='avg'){
+    var c=(PRICES.cadenas||[]).filter(function(x){return x.id===storeId;})[0];
+    if(c && c.precios && c.precios[ing]!=null) v=c.precios[ing];
+  }
+  if(v==null && PRICES.promedio && PRICES.promedio[ing]!=null) v=PRICES.promedio[ing];
+  return v;
+}
+function unitPrice(ing, storeId){
+  var rp=realPrice(ing, storeId);
+  if(rp!=null) return rp;
+  var st=storeById(storeId), base=ING[ing].$;
+  if(PRICES || st.id==='avg') return base;
+  return base*st.f*(1+(hash(st.id+ing)-.5)*.12);
+}
+function applyPrices(j){
+  if(!j || !j.promedio || !j.cadenas) return false;
+  PRICES=j;
+  STORES=[{id:'avg',n:'Promedio de mercado',f:1}].concat(j.cadenas.map(function(c){ return {id:c.id,n:c.nombre,f:1}; }));
+  return true;
+}
+function realCount(){ return PRICES ? Object.keys(PRICES.promedio).filter(function(k){return ING[k];}).length : 0; }
+function loadPrices(){
+  return new Promise(function(res){
+    try{
+      var t=setTimeout(function(){res(false);},4000);
+      fetch('prices.json',{cache:'no-cache'}).then(function(r){ if(!r.ok) throw 0; return r.json(); })
+        .then(function(j){ clearTimeout(t); res(applyPrices(j)); })
+        .catch(function(){ clearTimeout(t); res(false); });
+    }catch(e){ res(false); }
+  });
+}
+function pbadgeText(){
+  if(!PRICES) return 'Precios de ejemplo';
+  var h=PRICES.periodo&&PRICES.periodo.hasta?PRICES.periodo.hasta:'';
+  return 'Precios SIPC'+(h?' · '+h:'');
+}
+function rng(seed){ var a=seed>>>0; return function(){ a|=0; a=a+0x6D2B79F5|0; var t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+function shuffle(arr,r){ for(var i=arr.length-1;i>0;i--){ var j=Math.floor(r()*(i+1)); var t=arr[i]; arr[i]=arr[j]; arr[j]=t; } return arr; }
+
+var S = defaults();
+function defaults(){ return {persons:2,days:5,meals:['desayuno','almuerzo','merienda','cena'],budget:2500,src:'all',kids:0,gastos:[],fav:[],excl:[],extras:[],apto:[],diet:'balanced',allergens:[],store:'avg',seed:1,plan:[],pantry:{sal:1,aceite:1},checked:{},tab:'menu'}; }
+function pers(){ var t=S.persons+(S.persons===1?' persona':' personas'); if(S.kids) t+=' y '+S.kids+(S.kids===1?' peque':' peques'); return t; }
+function snapP(n){ return n<=1?1:(n<=2?2:4); }
+var ICON={edulcorante:'🧂',sacarina:'⚪',stevia:'🌿',cafe:'☕',te:'🍵',galletitas:'🍪',galletitasagua:'🍘',mermelada:'🍓',oliva:'🫒',canola:'🫒',maizoil:'🌽',vinagre:'🍷',vinagremanz:'🍎',mostaza:'🟡',ketchup:'🍅',oregano:'🌿',pimenton:'🌶️',pimienta:'⚫',comino:'🌿',yerba:'🧉',dulceleche:'🍯','papa': '🥔', 'boniato': '🍠', 'zapallo': '🎃', 'zanahoria': '🥕', 'cebolla': '🧅', 'morron': '🫑', 'tomate': '🍅', 'ajo': '🧄', 'acelga': '🥬', 'lechuga': '🥬', 'zapallito': '🥒', 'limon': '🍋', 'nalga': '🥩', 'picada': '🥩', 'pechuga': '🍗', 'pollo': '🍗', 'cerdo': '🥩', 'merluza': '🐟', 'atun': '🐟', 'huevo': '🥚', 'leche': '🥛', 'muzzarella': '🧀', 'rallado': '🧀', 'manteca': '🧈', 'ricota': '🧀', 'arroz': '🍚', 'fideos': '🍝', 'harina': '🌾', 'lentejas': '🫘', 'garbanzos': '🫘', 'pulpa': '🍅', 'panrallado': '🍞', 'polenta': '🌽', 'nueces': '🌰', 'aceite': '🫒', 'sal': '🧂', 'pan': '🥖', 'berenjena': '🍆', 'brocoli': '🥦', 'remolacha': '🟣', 'espinaca': '🥬', 'pepino': '🥒', 'palta': '🥑', 'rucula': '🌿', 'puerro': '🌱', 'verdeo': '🌱', 'repollo': '🥬', 'choclo': '🌽', 'entrana': '🥩', 'jamon': '🍖', 'dambo': '🧀', 'quesocrema': '🧀', 'crema': '🥛', 'quinoa': '🌾', 'avena': '🌾', 'almidon': '🌽', 'levadura': '🍞', 'aceitunas': '🫒', 'mani': '🥜', 'mijo': '🌾', 'azucar': '🍬', 'soja': '🥢', 'semillas': '🌰', 'mayonesa': '🥫', 'polvo': '🧁', 'yogur': '🥛', 'lechedesc': '🥛', 'clara': '🥚', 'pasas': '🍇', 'copos': '🥣', 'granola': '🥣', 'manzana': '🍎', 'naranja': '🍊', 'mandarina': '🍊', 'fruta': '🍐', 'banana': '🍌', 'miel': '🍯', 'cacao': '🍫', 'perejil': '🌿'};
+function ico(k){ return '<span class="ico" aria-hidden="true">'+(ICON[k]||'🍽️')+'<img src="fotos/'+k+'.jpg" alt="" loading="lazy"></span>'; }
+function eq(){ return S.persons+0.6*(S.kids||0); }
+function mealCount(){ return S.meals.length; }
+function recipeCost(r, storeId){
+  var t=0; Object.keys(r.i).forEach(function(k){ if(S.pantry[k]) return; t+=r.i[k]*eq()/1000*unitPrice(k,storeId||S.store); }); return t;
+}
+function mealsSel(){ return MEALS.map(function(m){return m[0];}).filter(function(m){return S.meals.indexOf(m)>=0;}); }
+function slotMeal(i){ var ms=mealsSel(); return ms[i%ms.length]; }
+function eligible(meal){
+  return RECIPES.filter(function(r){
+    if(S.src==='books' && r.src==='own') return false;
+    if((S.excl||[]).indexOf(r.id)>=0) return false;
+    var snack=r.small;
+    if(meal && r.m.indexOf(meal)<0) return false;
+    for(var i=0;i<r.allergens.length;i++){ if(S.allergens.indexOf(r.allergens[i])>=0) return false; }
+    for(var ai=0;ai<(S.apto||[]).length;ai++){ if(!r.apto[S.apto[ai]]) return false; }
+    if(S.diet==='veg') return r.diet!=='omni';
+    if(S.diet==='vegan') return r.diet==='vegan';
+    if(S.diet==='protein') return r.nut.p>=(snack?10:30);
+    if(S.diet==='light') return r.nut.e<=(snack?200:550);
+    return true;
+  });
+}
+function planCost(plan){ return listCost(shoppingGrams(plan),S.store); }
+function uses(plan,id){ return plan.filter(function(x){return x===id;}).length; }
+function generatePlan(){
+  var ms=mealsSel(), n=S.days*ms.length, pools={}, r=rng(S.seed*7919+13);
+  S.emptyMeal=null;
+  for(var m=0;m<ms.length;m++){
+    pools[ms[m]]=eligible(ms[m]);
+    if(!pools[ms[m]].length){ S.emptyMeal=ms[m]; S.plan=[]; return; }
+  }
+  var orders={};
+  ms.forEach(function(meal){
+    var o=shuffle(pools[meal].slice(),r);
+    var fv=S.fav||[]; o=o.filter(function(x){return fv.indexOf(x.id)>=0;}).concat(o.filter(function(x){return fv.indexOf(x.id)<0;}));
+    if(S.diet==='eco'){
+      var jit={}; o.forEach(function(x){ jit[x.id]=recipeCost(x)*(.8+.4*r()); });
+      o.sort(function(a,b){return jit[a.id]-jit[b.id];});
+    }
+    orders[meal]=o;
+  });
+  var cnt={}, plan=[];
+  for(var i=0;i<n;i++){
+    var meal=ms[i%ms.length], o=orders[meal], k=cnt[meal]||0; cnt[meal]=k+1;
+    plan.push(o[k%o.length].id);
+  }
+  var guard=0;
+  while(planCost(plan)>S.budget && guard++<150){
+    var idxs=plan.map(function(id,i){return i;}).sort(function(a,b){return recipeCost(RB[plan[b]])-recipeCost(RB[plan[a]]);});
+    var done=false;
+    for(var q=0;q<idxs.length&&!done;q++){
+      var idx=idxs[q], cur=recipeCost(RB[plan[idx]]);
+      var cheaper=pools[slotMeal(idx)].filter(function(x){return recipeCost(x)<cur-.5;});
+      if(!cheaper.length) continue;
+      cheaper.sort(function(a,b){ return (uses(plan,a.id)-uses(plan,b.id)) || (recipeCost(b)-recipeCost(a)); });
+      plan[idx]=cheaper[0].id; done=true;
+    }
+    if(!done) break;
+  }
+  /* acercarse al presupuesto: mejorar recetas mientras no se pase y falte más del 5% */
+  var up=0;
+  while(planCost(plan)<S.budget*0.95 && up++<20){
+    var cur=planCost(plan), bestV=cur, bestI=-1, bestR=null, nn=plan.length, off=S.seed%nn;
+    for(var z=0;z<nn;z++){
+      var si=(z+off)%nn, pl=pools[slotMeal(si)], keep=plan[si];
+      for(var c=0;c<pl.length;c++){
+        var cand=pl[c]; if(cand.id===keep||plan.indexOf(cand.id)>=0) continue;
+        plan[si]=cand.id; var tv=planCost(plan); plan[si]=keep;
+        if(tv<=S.budget && tv>bestV+.5){ bestV=tv; bestI=si; bestR=cand.id; }
+      }
+    }
+    if(bestI<0) break;
+    plan[bestI]=bestR;
+  }
+  S.plan=plan;
+}
+function swapSlot(i){
+  var pool=eligible(slotMeal(i)).filter(function(x){return x.id!==S.plan[i];});
+  if(!pool.length) return;
+  var fresh=pool.filter(function(x){return S.plan.indexOf(x.id)<0;}), from=fresh.length?fresh:pool;
+  S.plan[i]=from[Math.floor(Math.random()*from.length)].id;
+}
+var EXTRAS=['oliva','canola','maizoil','vinagre','vinagremanz','mostaza','ketchup','mayonesa','oregano','pimenton','pimienta','comino','aceitunas','azucar','dulceleche','yerba','cafe','te','galletitas','galletitasagua','mermelada','miel','edulcorante','sacarina','stevia'];
+function shoppingGrams(plan){
+  var m={};
+  (plan||S.plan).forEach(function(id){ var r=RB[id]; Object.keys(r.i).forEach(function(k){ if(S.pantry[k]) return; m[k]=(m[k]||0)+r.i[k]*eq(); }); });
+  (S.extras||[]).forEach(function(k){ if(ING[k]&&!S.pantry[k]) m[k]=Math.max(m[k]||0,PACK[k]?PACK[k][0]:500); });
+  return m;
+}
+var LADDER=[50,100,250,500,1000];
+var UNITW={ajo:[40,'cabeza','cabezas'],palta:[300,'palta','paltas'],lechuga:[250,'lechuga','lechugas'],brocoli:[500,'brócoli','brócolis'],
+  puerro:[100,'puerro','puerros'],acelga:[800,'bolsa','bolsas'],espinaca:[320,'bolsa','bolsas'],remolacha:[1000,'atado','atados'],
+  verdeo:[100,'atado','atados'],perejil:[60,'atado','atados']};
+var UNITW_FUENTE='Pesos por unidad tomados de las webs de supermercados (nov. 2026): palta Hass 300 g (Disco y Tienda Inglesa; una ficha vieja de Devoto/Géant decía 160 g), lechuga crespa 250 g, espinaca envasada 320 g, acelga envasada 800 g y remolacha atado 1 kg (Tienda Inglesa), brócoli 500 g (Tienda Inglesa, 2 por kilo; Devoto lo publica en 600 g) y perejil 60 g (Devoto, invernáculo; el orgánico es de 80 g). Ajo (40 g), puerro y cebolla de verdeo no indican peso en las webs: son estimaciones. De Ta-Ta no se pudieron leer los pesos de frutas y verduras.';
+function fmtW(g){ return g>=1000 ? dec(g/1000)+' kg' : Math.round(g)+' g'; }
+function isProduce(k){ return ING[k].s===0 && !ING[k].u && !UNITW[k]; }
+function buyGrams(k,g){
+  if(PACK[k]) return Math.max(1,Math.ceil(g/PACK[k][0]-.05))*PACK[k][0];
+  if(UNITW[k]) return Math.max(1,Math.ceil(g/UNITW[k][0]-.05))*UNITW[k][0];
+  if(!isProduce(k)) return g;
+  var st=g<=500?50:g<=1000?100:250;
+  return Math.max(50,Math.ceil(g/st-.05)*st);
+}
+function ladderText(k,storeId){
+  var u=unitPrice(k,storeId), w=UNITW[k];
+  if(w) return '1 '+w[1]+' (≈ '+fmtW(w[0])+') '+fmtMoney(u*w[0]/1000);
+  return [100,250,500,1000].map(function(x){ return (x===1000?'1 kg':x+' g')+' '+fmtMoney(u*x/1000); }).join(' · ');
+}
+function unitLine(k){
+  var u=unitPrice(k,S.store), pk=PACK[k], w=UNITW[k], per=ING[k].liq?' el litro':' el kilo';
+  if(k==='huevo') return 'media docena '+fmtMoney(u*.3)+' · docena '+fmtMoney(u*.6);
+  if(k==='leche'||k==='lechedesc') return fmtMoney(u)+' el litro';
+  if(pk) return fmtMoney(u*pk[0]/1000)+' c/u'+(pk[0]===1000?'':' · '+fmtMoney(u)+per);
+  if(w) return fmtMoney(u*w[0]/1000)+' c/u (≈ '+fmtW(w[0])+') · '+fmtMoney(u)+' el kilo';
+  return fmtMoney(u)+per;
+}
+function sourcesCard(g){
+  var refs=PRICES&&PRICES.referencias, ks=Object.keys(g).filter(function(k){return refs&&refs[k];}).sort(function(a,b){return ING[a].n.localeCompare(ING[b].n,'es');});
+  var h='<details style="margin-top:14px"><summary class="small">De dónde salen precios y pesos</summary><div class="small muted" style="margin-top:8px">';
+  h+=ks.length?'<b>Precios (SIPC):</b><br>'+ks.map(function(k){return esc(ING[k].n)+': '+esc(refs[k].join(' · '));}).join('<br>')+'<br><br>':'Los precios de esta versión son de ejemplo.<br><br>';
+  h+=esc(UNITW_FUENTE)+' La docena se calcula como dos medias docenas.</div></details>';
+  return h;
+}
+function refText(k){ var r=PRICES&&PRICES.referencias&&PRICES.referencias[k]; return r?'<small>SIPC: '+esc(r.join(' · '))+'</small>':''; }
+function listCost(grams, storeId){ var t=0; Object.keys(grams).forEach(function(k){ t+=buyGrams(k,grams[k])/1000*unitPrice(k,storeId); }); return t; }
+function summary(){
+  var kcal=0, prot=0; S.plan.forEach(function(id){ kcal+=RB[id].nut.e; prot+=RB[id].nut.p; });
+  var d=Math.max(1,S.days);
+  return {cost:listCost(shoppingGrams(),S.store), kcal:kcal/d, prot:prot/d};
+}
+function fmtMoney(n){ return '$ '+Math.round(n).toLocaleString('es-UY'); }
+function dec(n){ return (Math.round(n*10)/10).toLocaleString('es-UY'); }
+var PACK={edulcorante:[50,'caja de 50 sobres','cajas de 50 sobres'],sacarina:[10,'frasco de 200 comprimidos','frascos de 200 comprimidos'],stevia:[90,'frasco de 90 ml','frascos de 90 ml'],miel:[500,'pote de 500 g','potes de 500 g'],cafe:[250,'paquete de 250 g','paquetes de 250 g'],te:[40,'caja de 25 saquitos','cajas de 25 saquitos'],galletitas:[150,'paquete de 150 g','paquetes de 150 g'],galletitasagua:[300,'paquete de 300 g','paquetes de 300 g'],mermelada:[450,'pote de 450 g','potes de 450 g'],oliva:[500,'botella de 500 ml','botellas de 500 ml'],canola:[900,'botella de 900 ml','botellas de 900 ml'],maizoil:[900,'botella de 900 ml','botellas de 900 ml'],vinagre:[500,'botella de 500 ml','botellas de 500 ml'],vinagremanz:[500,'botella de 500 ml','botellas de 500 ml'],mostaza:[250,'pote de 250 g','potes de 250 g'],ketchup:[400,'pote de 400 g','potes de 400 g'],oregano:[25,'sobre de 25 g','sobres de 25 g'],pimenton:[40,'frasco de 40 g','frascos de 40 g'],pimienta:[25,'frasco de 25 g','frascos de 25 g'],comino:[25,'frasco de 25 g','frascos de 25 g'],yerba:[1000,'paquete de 1 kg','paquetes de 1 kg'],dulceleche:[400,'pote de 400 g','potes de 400 g'],arroz:[1000,'paquete de 1 kg','paquetes de 1 kg'],azucar:[1000,'paquete de 1 kg','paquetes de 1 kg'],fideos:[500,'paquete de 500 g','paquetes de 500 g'],
+  harina:[1000,'paquete de 1 kg','paquetes de 1 kg'],polenta:[450,'paquete de 450 g','paquetes de 450 g'],sal:[500,'paquete de 500 g','paquetes de 500 g'],
+  aceite:[900,'botella de 900 ml','botellas de 900 ml'],pulpa:[1020,'envase de 1 l','envases de 1 l'],manteca:[200,'envase de 200 g','envases de 200 g'],
+  rallado:[80,'paquete de 80 g','paquetes de 80 g'],leche:[1000,'litro','litros'],huevo:[300,'envase de media docena (6 huevos)','envases de media docena (6 huevos c/u)'],pan:[215,'pan flauta (≈ 215 g)','panes flauta (≈ 215 g c/u)'],mayonesa:[500,'envase de 500 g','envases de 500 g'],yogur:[1000,'sachet de 1 l','sachets de 1 l']};
+function nearest50(g){ return g<100 ? Math.max(10,Math.round(g/10)*10) : Math.round(g/50)*50; }
+function fracText(q){ var w=Math.floor(q), h=q-w>=.5; return (w?String(w):'')+(w&&h?' ':'')+(h?'½':'')||'½'; }
+function eggText(np){ var d=Math.floor(np/2), m=np%2, t=[]; if(d) t.push(d+(d===1?' docena':' docenas')); if(m) t.push('1 media docena'); return t.join(' y ')+' ('+np*6+' huevos)'; }
+function qtyText(id,g,exact){
+  var x=ING[id], pk=PACK[id], uw=UNITW[id];
+  if(id==='huevo' && !exact) return eggText(Math.max(1,Math.round(g/300)));
+  if(uw){
+    if(!exact){ var n=Math.max(1,Math.round(g/uw[0])); return n+' '+(n===1?uw[1]:uw[2])+' (≈ '+fmtW(n*uw[0])+')'; }
+    if(g<uw[0]*.4) return '≈ '+fmtW(nearest50(g));
+    var q=Math.max(.5,Math.round(g/uw[0]*2)/2); return fracText(q)+' '+(q<=1?uw[1]:uw[2])+' (≈ '+fmtW(q*uw[0])+')';
+  }
+  if(exact && isProduce(id)) return '≈ '+fmtW(nearest50(g));
+  if(pk && !exact){ var np=Math.max(1,Math.ceil(g/pk[0]-.05)); return np+' '+(np===1?pk[1]:pk[2]); }
+  if(x.u){ var n=Math.max(1,Math.ceil(g/x.u[0]-.01)); return n+' '+(n===1?x.u[1]:x.u[2]); }
+  if(x.liq) return g>=1000 ? dec(g/1000)+' l' : (Math.round(g/10)*10||10)+' ml';
+  if(g>=1000) return dec(g/1000)+' kg';
+  if(g<20) return Math.max(1,Math.round(g))+' g';
+  return (Math.round(g/10)*10)+' g';
+}
+function listText(){
+  var g=shoppingGrams(), out=['Lista de compras - La Olla'];
+  SECTIONS.forEach(function(sn,si){
+    var ids=Object.keys(g).filter(function(k){return ING[k].s===si;}).sort();
+    if(!ids.length) return;
+    out.push('', sn.toUpperCase());
+    ids.forEach(function(k){ out.push('- '+ING[k].n+': '+qtyText(k,buyGrams(k,g[k]))); });
+  });
+  return out.join('\n');
+}
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify({apto:S.apto,extras:S.extras,gastos:S.gastos,fav:S.fav,excl:S.excl,persons:S.persons,kids:S.kids,days:S.days,meals:S.meals,budget:S.budget,src:S.src,diet:S.diet,allergens:S.allergens,store:S.store,seed:S.seed,plan:S.plan,pantry:S.pantry,checked:S.checked})); }catch(e){}
+}
+function load(){
+  try{
+    var raw=localStorage.getItem(KEY); if(!raw) return false;
+    var d=JSON.parse(raw);
+    if(d && Array.isArray(d.gastos)) S.gastos=d.gastos;
+    if(!d || !Array.isArray(d.plan)) return false;
+    var ok=d.plan.every(function(id){return RB[id];});
+    if(!ok) return false;
+    Object.keys(d).forEach(function(k){ S[k]=d[k]; });
+    S.persons=snapP(S.persons||2);
+    return d.plan.length>0;
+  }catch(e){ return false; }
+}
+/* ============ UI ============ */
+var esc=function(s){ return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); };
+var ICONS={
+  menu:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
+  list:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.5l2.2 10.5h10.6L20.5 7H6.2"/><circle cx="9" cy="19" r="1.4"/><circle cx="17" cy="19" r="1.4"/></svg>',
+  pantry:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8l8-4 8 4v11a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M9 20v-6h6v6"/></svg>',
+  kids:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="9" cy="10" r=".8"/><circle cx="15" cy="10" r=".8"/><path d="M8.5 14.2c1.8 2 5.2 2 7 0"/></svg>',
+  gastos:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="6" width="17" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.6"/><path d="M6.5 9.5v.01M17.5 14.5v.01"/></svg>',
+  settings:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>'
+};
+var TABS=[['menu','Menú'],['kids','Peques'],['list','Compras'],['gastos','Gastos'],['settings','Ajustes']];
+var sheet={id:null,cook:false,step:0}, toastTimer=null;
+
+function toast(msg){
+  var el=document.getElementById('toast'); el.textContent=msg; el.hidden=false;
+  clearTimeout(toastTimer); toastTimer=setTimeout(function(){ el.hidden=true; },3200);
+}
+function renderTabs(){
+  document.getElementById('tabs').innerHTML=TABS.map(function(t){
+    return '<button data-a="tab" data-v="'+t[0]+'"'+(S.tab===t[0]?' aria-current="page"':'')+'>'+ICONS[t[0]]+t[1]+'</button>';
+  }).join('');
+}
+var kidMealOpts=[['all','Todo'],['desayuno','Desayuno'],['almuerzo','Almuerzo'],['merienda','Merienda'],['cena','Cena']];
+function kidRecipes(){
+  var f=S.kidMeal||'all';
+  return RECIPES.filter(function(r){
+    if(!r.p) return false;
+    if(f!=='all' && r.m.indexOf(f)<0) return false;
+    for(var i=0;i<r.allergens.length;i++){ if(S.allergens.indexOf(r.allergens[i])>=0) return false; }
+    return true;
+  });
+}
+function kidAdd(id){
+  var r=RB[id], slots=[];
+  for(var i=0;i<S.plan.length;i++){ if(r.m.indexOf(slotMeal(i))>=0 && S.plan[i]!==id) slots.push(i); }
+  if(!slots.length){ toast(S.plan.length?'Esa comida no está en tu menú. Activala en Ajustes.':'Generá un menú primero.'); return; }
+  var pref=slots.filter(function(i){return !RB[S.plan[i]].p;}), pool=pref.length?pref:slots;
+  var i=pool[Math.floor(Math.random()*pool.length)];
+  S.plan[i]=id; S.checked={};
+  toast(r.n+' agregada el '+DAYS[Math.floor(i/mealCount())].toLowerCase()+'.');
+}
+var GCATS=['Supermercado','Verdulería','Carnicería','Panadería','Almacén de barrio','Otro'];
+var MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+function p2(n){ return (n<10?'0':'')+n; }
+function isoDate(d){ return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate()); }
+function parseIso(t){ var a=t.split('-'); return new Date(+a[0],+a[1]-1,+a[2]); }
+function gRange(view,off){
+  var t=new Date(), a, b;
+  if(view==='mes'){ a=new Date(t.getFullYear(),t.getMonth()+off,1); b=new Date(t.getFullYear(),t.getMonth()+off+1,0); }
+  else { var dow=(t.getDay()+6)%7; a=new Date(t.getFullYear(),t.getMonth(),t.getDate()-dow+off*7); b=new Date(a.getFullYear(),a.getMonth(),a.getDate()+6); }
+  return {a:a,b:b};
+}
+function gLabel(view,rg){
+  if(view==='mes') return MESES[rg.a.getMonth()]+' de '+rg.a.getFullYear();
+  return rg.a.getDate()+' '+MESES[rg.a.getMonth()].slice(0,3)+' – '+rg.b.getDate()+' '+MESES[rg.b.getMonth()].slice(0,3);
+}
+function gBudget(view){ return view==='mes' ? Math.round(S.budget*52/12) : S.budget; }
+function gInRange(rg){ var a=isoDate(rg.a), b=isoDate(rg.b); return (S.gastos||[]).filter(function(g){ return g.f>=a && g.f<=b; }).sort(function(x,y){ return x.f<y.f?1:x.f>y.f?-1:0; }); }
+function kfmt(n){ return n>=1000?(Math.round(n/100)/10).toString().replace('.',',')+' mil':String(Math.round(n)); }
+function gSeries(view){
+  var out=[];
+  for(var o=-7;o<=0;o++){ var rg=gRange(view,o), l=gInRange(rg), t=l.reduce(function(a,g){return a+g.m;},0);
+    var lab=view==='mes'?MESES[rg.a.getMonth()].slice(0,3):rg.a.getDate()+' '+MESES[rg.a.getMonth()].slice(0,3);
+    out.push({o:o,t:t,lab:lab,full:gLabel(view,rg)}); }
+  return out;
+}
+function gChart(view){
+  var ser=gSeries(view), bud=gBudget(view), sel=S.go||0;
+  var W=320,H=190,L=40,R=8,T=18,B=30, pw=W-L-R, ph=H-T-B;
+  var max=Math.max(bud,Math.max.apply(null,ser.map(function(x){return x.t;})))*1.12;
+  var step=Math.pow(10,Math.floor(Math.log(max/3)/Math.LN10)); var m=[1,2,2.5,5,10].map(function(k){return k*step;}).filter(function(v){return max/v<=4;})[0]||step*10;
+  var top=Math.ceil(max/m)*m, y=function(v){ return T+ph-(v/top)*ph; };
+  var band=pw/ser.length, bw=Math.min(24,band*0.6);
+  var g='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Gasto por '+(view==='mes'?'mes':'semana')+', últimos 8 períodos" style="width:100%;height:auto;display:block">';
+  for(var v=0;v<=top+1e-9;v+=m){ g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="var(--line)" stroke-width="1"/>'
+    +'<text x="'+(L-6)+'" y="'+(y(v)+3.5)+'" text-anchor="end" font-size="10" fill="var(--muted)">'+kfmt(v)+'</text>'; }
+  ser.forEach(function(x,i){
+    var cx=L+band*i+band/2, h=(x.t/top)*ph, isSel=x.o===sel, r=Math.min(4,h/2), bx=cx-bw/2, by=y(x.t);
+    var d=h>0?'M'+bx+' '+(by+h)+'V'+(by+r)+'Q'+bx+' '+by+' '+(bx+r)+' '+by+'H'+(bx+bw-r)+'Q'+(bx+bw)+' '+by+' '+(bx+bw)+' '+(by+r)+'V'+(by+h)+'Z':'';
+    g+='<g data-a="gsel" data-v="'+x.o+'" tabindex="0" role="button" aria-label="'+esc(x.full)+': '+fmtMoney(x.t)+(isSel?' (seleccionado)':'')+'" style="cursor:pointer;outline-offset:2px">'
+     +'<title>'+esc(x.full)+': '+fmtMoney(x.t)+'</title><rect x="'+(cx-band/2)+'" y="'+T+'" width="'+band+'" height="'+(ph+B)+'" fill="transparent"/>'
+     +(d?'<path d="'+d+'" fill="'+(isSel?'var(--accent)':'var(--sky)')+'" fill-opacity="'+(isSel?1:.55)+'"/>':'<rect x="'+bx+'" y="'+(T+ph-1)+'" width="'+bw+'" height="1" fill="var(--line)"/>')
+     +(isSel&&x.t>0?'<text x="'+cx+'" y="'+(by-5)+'" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--ink)">'+kfmt(x.t)+'</text>':'')
+     +'<text x="'+cx+'" y="'+(H-10)+'" text-anchor="middle" font-size="9.5" fill="'+(isSel?'var(--ink)':'var(--muted)')+'"'+(isSel?' font-weight="700"':'')+'>'+esc(x.lab)+'</text></g>';
+  });
+  g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(bud)+'" y2="'+y(bud)+'" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="5 4"/>'
+    +'<text x="'+(W-R)+'" y="'+(y(bud)-4)+'" text-anchor="end" font-size="9.5" fill="var(--muted)">Presupuesto '+kfmt(bud)+'</text></svg>';
+  var con=ser.filter(function(x){return x.t>0;}), prom=con.length?con.reduce(function(a,x){return a+x.t;},0)/con.length:0;
+  var html='<div class="card"><h3>'+(view==='mes'?'Gasto mensual':'Gasto semanal')+'</h3><p class="small muted" style="margin:2px 0 8px">Últimos 8 '+(view==='mes'?'meses':'semanas')+'. Tocá una barra para ver ese período.</p>'+g
+   +(prom?'<p class="small muted" style="margin:8px 0 0">Promedio de los '+(view==='mes'?'meses':'períodos')+' con gastos: <b>'+fmtMoney(prom)+'</b>'+(prom>bud?', por encima del presupuesto.':', dentro del presupuesto.')+'</p>':'<p class="small muted" style="margin:8px 0 0">Todavía no hay gastos para graficar.</p>')
+   +'<details style="margin-top:8px"><summary class="small">Ver como tabla</summary><div>'+ser.map(function(x){ return '<div class="item"><span class="nm"><b>'+esc(x.full)+'</b></span><span class="price">'+fmtMoney(x.t)+'</span></div>'; }).join('')+'</div></details></div>';
+  return html;
+}
+function renderGastos(){
+  var view=S.gv||'semana', off=S.go||0, rg=gRange(view,off), list=gInRange(rg);
+  var tot=list.reduce(function(a,g){return a+g.m;},0), bud=gBudget(view), pct=Math.min(100,Math.round(tot/bud*100)), over=tot>bud;
+  var h='<div class="card"><h2>Gastos en comida</h2><div class="seg" style="margin:8px 0">'
+   +[['semana','Semana'],['mes','Mes']].map(function(o){return '<button class="chip" data-a="gview" data-v="'+o[0]+'" aria-pressed="'+(view===o[0])+'">'+o[1]+'</button>';}).join('')+'</div>'
+   +'<div class="row between" style="margin:6px 0"><button class="btn small" data-a="goff" data-v="-1" aria-label="Período anterior">←</button><b>'+esc(gLabel(view,rg))+'</b><button class="btn small" data-a="goff" data-v="1"'+(off>=0?' disabled':'')+' aria-label="Período siguiente">→</button></div>'
+   +'<div class="small muted">Gastado</div><div class="big">'+fmtMoney(tot)+'</div>'
+   +'<div class="meter'+(over?' over':'')+'" role="img" aria-label="'+pct+'% del presupuesto"><span style="width:'+pct+'%"></span></div>'
+   +'<div class="status '+(over?'bad':'ok')+'">'+(over?'Te pasaste por '+fmtMoney(tot-bud):'Te quedan '+fmtMoney(bud-tot))+' de '+fmtMoney(bud)+(view==='mes'?' (presupuesto semanal × 52 ÷ 12)':'')+'</div>';
+  if(list.length){
+    var days=Math.max(1,Math.round((Math.min(new Date(),rg.b)-rg.a)/864e5)+1);
+    if(off===0){ h+='<p class="small muted" style="margin:8px 0 0">Promedio por día: '+fmtMoney(tot/days)+'. '+(view==='semana'?'Cuántos días van: '+days+' de 7.':'')+'</p>'; }
+    var by={}; list.forEach(function(g){ by[g.c]=(by[g.c]||0)+g.m; });
+    h+='<div style="margin-top:10px">'+Object.keys(by).sort(function(x,y){return by[y]-by[x];}).map(function(c){
+      return '<div class="item"><span class="nm"><b>'+esc(c)+'</b><small>'+Math.round(by[c]/tot*100)+'%</small></span><span class="price">'+fmtMoney(by[c])+'</span></div>'; }).join('')+'</div>';
+  }
+  h+='</div>';
+  h+=gChart(view);
+  if(view==='semana' && off===0 && S.plan.length){
+    var est=listCost(shoppingGrams(),S.store);
+    h+='<div class="card"><div class="row between"><div><div class="small muted">Costo estimado de la lista</div><div><b>'+fmtMoney(est)+'</b></div></div><button class="btn small" data-a="gfill">Usar como gasto</button></div><p class="small muted" style="margin:8px 0 0">Compará lo estimado con lo que realmente pagaste.</p></div>';
+  }
+  h+='<div class="card"><h3>Anotar un gasto</h3>'
+   +'<div class="field"><label class="lab" for="gm">Monto en pesos</label><input id="gm" type="number" inputmode="decimal" min="0" step="1" placeholder="0"></div>'
+   +'<div class="field"><label class="lab" for="gf">Fecha</label><input id="gf" type="date" value="'+isoDate(new Date())+'"></div>'
+   +'<div class="field"><label class="lab" for="gc">Dónde</label><select id="gc">'+GCATS.map(function(c){return '<option>'+c+'</option>';}).join('')+'</select></div>'
+   +'<div class="field"><label class="lab" for="gn">Nota (opcional)</label><input id="gn" type="text" maxlength="60" placeholder="Ej.: compra grande del sábado"></div>'
+   +'<button class="btn primary" style="width:100%" data-a="gadd">Guardar gasto</button></div>';
+  if(list.length){
+    h+='<div class="card"><h3>Movimientos</h3>'+list.map(function(g){
+      var d=parseIso(g.f);
+      return '<div class="item"><span class="nm"><b>'+esc(g.c)+'</b><small>'+d.getDate()+' '+MESES[d.getMonth()].slice(0,3)+(g.n?' · '+esc(g.n):'')+'</small></span><span class="price">'+fmtMoney(g.m)+'</span><button class="btn small" data-a="gdel" data-id="'+g.id+'" aria-label="Borrar gasto">Borrar</button></div>'; }).join('')+'</div>';
+  } else {
+    h+='<div class="card"><p class="small muted" style="margin:0">Todavía no anotaste gastos en este período.</p></div>';
+  }
+  h+='<div class="card"><h3>Respaldo de gastos</h3><p class="small muted" style="margin:4px 0 10px">Los gastos se guardan solo en este dispositivo. Copiá o descargá un respaldo (CSV) y pegalo acá para recuperarlo o pasarlo a otro equipo.</p>'
+   +'<div class="row wrap"><button class="btn" data-a="gexp">Copiar respaldo</button><button class="btn" data-a="gdl">Descargar CSV</button></div>'
+   +'<div class="field" style="margin-top:12px"><label class="lab" for="gimp">Pegar respaldo</label><textarea id="gimp" rows="4" style="width:100%;border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--surface)" placeholder="fecha;monto;lugar;nota"></textarea></div>'
+   +'<button class="btn" data-a="gimp">Importar</button></div>';
+  h+='<div style="height:80px"></div>';
+  return h;
+}
+function gCsv(){
+  var rows=['fecha;monto;lugar;nota'];
+  (S.gastos||[]).slice().sort(function(a,b){return a.f<b.f?-1:a.f>b.f?1:0;}).forEach(function(g){ rows.push([g.f,String(g.m).replace('.',','),g.c,(g.n||'').replace(/[;\r\n]+/g,' ')].join(';')); });
+  return rows.join('\n');
+}
+function gImport(txt){
+  var add=0, S2=S.gastos=S.gastos||[];
+  txt.split(/\r?\n/).forEach(function(line){
+    var a=line.split(';'); if(a.length<3) return;
+    var f=a[0].trim(), m=parseFloat(a[1].trim().replace(',','.')), c=a[2].trim();
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(f) || !(m>0)) return;
+    if(GCATS.indexOf(c)<0) c='Otro';
+    var n=(a.slice(3).join(' ')||'').trim();
+    if(S2.some(function(g){return g.f===f&&g.m===m&&g.c===c&&(g.n||'')===n;})) return;
+    S2.push({id:Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36),f:f,m:m,c:c,n:n}); add++;
+  });
+  return add;
+}
+function gAdd(){
+  var m=parseFloat(document.getElementById('gm').value), f=document.getElementById('gf').value;
+  if(!(m>0)){ toast('Ingresá un monto mayor a cero.'); return false; }
+  if(!f){ toast('Elegí una fecha.'); return false; }
+  S.gastos=S.gastos||[];
+  S.gastos.push({id:Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36),f:f,m:Math.round(m*100)/100,c:document.getElementById('gc').value,n:document.getElementById('gn').value.trim()});
+  S.gv=S.gv||'semana'; toast('Gasto guardado.'); return true;
+}
+function excludedCard(){
+  var ex=(S.excl||[]).filter(function(id){return RB[id];});
+  if(!ex.length) return '';
+  return '<div class="card"><h2>Recetas que no querés</h2><p class="small muted" style="margin:0 0 6px">No van a aparecer en tus menús.</p>'+ex.map(function(id){
+    return '<div class="item"><span class="nm"><b>'+esc(RB[id].n)+'</b></span><button class="btn small" data-a="exclrestore" data-id="'+id+'">Volver a incluir</button></div>'; }).join('')+'</div>';
+}
+function renderKids(){
+  var list=kidRecipes(), f=S.kidMeal||'all';
+  var h='<div class="card"><h2>Para los peques</h2><p class="small muted" style="margin:6px 0 0">Recetas pensadas para chicos: sabores suaves, fáciles de comer con la mano y de armar entre todos. Los valores nutricionales son de una porción de adulto; con la cantidad de peques en Ajustes se calculan porciones más chicas para la lista de compras.</p></div>';
+  h+='<div class="chips" style="margin:0 0 12px">'+kidMealOpts.map(function(o){return '<button class="chip" data-a="kidmeal" data-v="'+o[0]+'" aria-pressed="'+(f===o[0])+'">'+o[1]+'</button>';}).join('')+'</div>';
+  if(!list.length) h+='<div class="card"><p class="small muted" style="margin:0">No hay recetas para peques con esos filtros.</p></div>';
+  list.forEach(function(r){
+    h+='<div class="meal"><button class="open" data-a="open" data-id="'+r.id+'"><span class="label">'+r.m.map(function(m){return MEALS.filter(function(x){return x[0]===m;})[0][1];}).join(' · ')+'</span><span class="name">'+esc(r.n)+badges(r)+'</span><span class="meta">'+r.t+' min · '+Math.round(r.nut.e)+' kcal · '+fmtMoney(recipeCost(r))+'</span></button>'
+     +'<button class="btn small swap" data-a="kidadd" data-id="'+r.id+'" aria-label="Agregar '+esc(r.n)+' al menú">Al menú</button></div>';
+  });
+  h+='<div class="card"><h3>Para tener en cuenta</h3><p class="small muted" style="margin:6px 0 0">Los frutos secos enteros, el maní y la zanahoria cruda en trozos pueden atragantar a menores de 5 años: picalos fino, rallalos o molelos. La miel no se da a menores de 1 año. Si hay alergias, revisá las etiquetas y consultá con el pediatra.</p></div>';
+  return h;
+}
+function renderMenu(){
+  if(!S.plan.length){
+    return '<div class="card"><div class="empty"><h2>No hay recetas '+(S.emptyMeal?'de '+S.emptyMeal+' ':'')+'con esos filtros</h2><p>Probá quitando una alergia, cambiando el tipo de dieta o sumando recetas caseras en Ajustes.</p><button class="btn primary" data-a="tab" data-v="settings">Ir a Ajustes</button></div></div>';
+  }
+  var sm=summary(), pct=Math.min(100,Math.round(sm.cost/S.budget*100)), over=sm.cost>S.budget;
+  var st=storeById(S.store).n, mc=mealCount();
+  var html='<div class="card"><div class="row between wrap"><div><div class="small muted">Costo estimado en '+esc(st)+'</div><div class="big">'+fmtMoney(sm.cost)+'</div></div>'
+   +'<button class="btn" data-a="regen">Otro menú</button></div>'
+   +'<div class="field" style="margin:10px 0 0"><label for="budget">Mi presupuesto de la semana ($)</label><input id="budget" type="number" inputmode="numeric" min="200" step="100" value="'+S.budget+'" data-a="budget"></div>'
+   +'<div class="meter'+(over?' over':'')+'" role="img" aria-label="'+pct+'% del presupuesto"><span style="width:'+pct+'%"></span></div>'
+   +'<div class="status '+(over?'bad':'ok')+'">'+(over?'Con las recetas más económicas disponibles igual te pasás por '+fmtMoney(sm.cost-S.budget)+' de tu presupuesto de '+fmtMoney(S.budget)+'. Probá con menos días o comidas, o con más recetas en Ajustes.':'El menú usa el '+pct+'% de tus '+fmtMoney(S.budget)+' (te sobran '+fmtMoney(S.budget-sm.cost)+').'+(pct<90?' No hay más recetas que se sumen sin pasarte; podés agregar días o comidas en Ajustes.':''))+'</div>'
+   +'<div class="stats"><div class="stat"><b>'+Math.round(sm.kcal/5)*5+'</b><span>kcal por persona y día</span></div><div class="stat"><b>'+Math.round(sm.prot)+' g</b><span>proteínas por persona y día</span></div></div>'
+   +'<p class="small muted" style="margin:10px 0 0">Para '+pers()+', solo '+(function(a){return a.length>1?a.slice(0,-1).join(', ')+' y '+a[a.length-1]:a[0];})(MEALS.filter(function(m){return S.meals.indexOf(m[0])>=0;}).map(function(m){return m[1].toLowerCase();}))+'.</p></div>';
+  for(var d=0;d<S.days;d++){
+    html+='<section class="day"><h3>'+DAYS[d]+'</h3>';
+    MEALS.filter(function(m){return S.meals.indexOf(m[0])>=0;}).forEach(function(m,mi){
+      var i=d*mc+mi, r=RB[S.plan[i]]; if(!r) return;
+      html+='<div class="meal"><button class="open" data-a="open" data-id="'+r.id+'" data-i="'+i+'"><span class="label">'+m[1]+'</span><span class="name">'+((S.fav||[]).indexOf(r.id)>=0?'♥ ':'')+esc(r.n)+badges(r)+'</span>'
+       +'<span class="meta">'+r.t+' min · '+Math.round(r.nut.e)+' kcal · P '+Math.round(r.nut.p)+' g · '+fmtMoney(recipeCost(r))+'</span></button>'
+       +'<button class="btn small swap" data-a="swap" data-i="'+i+'" aria-label="Cambiar '+esc(r.n)+'">Cambiar</button></div>';
+    });
+    html+='</section>';
+  }
+  html+='<div class="card"><h3>Sobre los datos</h3><p class="small muted" style="margin:6px 0 0">'+(PRICES?('Precios reales del Sistema de Información de Precios al Consumidor (MEF), período '+esc((PRICES.periodo||{}).desde||'')+' a '+esc((PRICES.periodo||{}).hasta||'')+': '+realCount()+' de '+Object.keys(ING).length+' ingredientes. Los demás usan un valor de ejemplo. Son promedios de los locales relevados, sin ofertas, y pueden diferir del precio de góndola. Cada renglón de la lista indica el producto y la presentación que registra el SIPC; los envases se compran enteros. Donde el SIPC registra una unidad o un atado sin peso (lechuga, acelga, espinaca, brócoli, puerro, remolacha), el peso es aproximado.'):'Los precios de esta versión son de ejemplo. Al publicar el archivo prices.json junto a la app, se usan los precios reales del Sistema de Información de Precios al Consumidor (MEF).')+' Los valores nutricionales se calculan con los ingredientes crudos y son una estimación. Los condimentos a gusto no se cuentan.</p></div>';
+  return html;
+}
+function renderList(){
+  if(!S.plan.length) return '<div class="card"><div class="empty">Todavía no hay menú. Generalo en Ajustes.</div></div>';
+  var g=shoppingGrams(), total=listCost(g,S.store), keys=Object.keys(g);
+  var rows=STORES.map(function(s){ return {s:s,t:listCost(g,s.id)}; });
+  var min=Math.min.apply(null,rows.map(function(r){return r.t;}));
+  rows.sort(function(a,b){return a.t-b.t;});
+  var done=keys.filter(function(k){return S.checked[k];}).length;
+  var html='<div class="card"><div class="row between wrap"><div><div class="small muted">Total en '+esc(storeById(S.store).n)+'</div><div class="big">'+fmtMoney(total)+'</div></div>'
+   +'<div class="muted small num">'+done+' de '+keys.length+' productos</div></div>'
+   +'<div class="row wrap" style="margin-top:12px"><button class="btn" data-a="copy">Copiar lista</button><button class="btn no-print" data-a="print">Imprimir</button>'
+   +'<a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(listText())+'">Enviar por WhatsApp</a></div></div>';
+  html+='<div class="card"><h2>Comparar supermercados</h2><p class="small muted" style="margin:0 0 6px">Total de esta misma lista. Tocá uno para usar sus precios.</p>';
+  rows.forEach(function(r){
+    var cur=r.s.id===S.store;
+    html+='<button class="cmp'+(cur?' current':'')+'" data-a="store" data-v="'+r.s.id+'"><span class="grow"><b>'+esc(r.s.n)+'</b></span>'
+      +(r.t===min?'<span class="tag">Más barato</span>':'')+(cur?'<span class="sel">En uso</span>':'')
+      +'<span class="price">'+fmtMoney(r.t)+'</span></button>';
+  });
+  html+='</div>';
+  html+='<div class="card"><h2>Sumar otros productos</h2><p class="small muted" style="margin:0 0 8px">Aceites, vinagres, condimentos y más. Se suma un envase de cada uno a la lista y al costo.</p><div class="row wrap">'+EXTRAS.map(function(k){ var on=(S.extras||[]).indexOf(k)>=0; return '<button class="chip" data-a="extra" data-id="'+k+'" aria-pressed="'+on+'">'+(ICON[k]||'')+' '+esc(ING[k].n)+'</button>'; }).join('')+'</div></div>';
+  html+='<div class="card">';
+  SECTIONS.forEach(function(sn,si){
+    var ids=keys.filter(function(k){return ING[k].s===si;}).sort(function(a,b){return ING[a].n.localeCompare(ING[b].n,'es');});
+    if(!ids.length) return;
+    html+='<div class="section-h">'+sn+'</div>';
+    ids.forEach(function(k){
+      var bg=buyGrams(k,g[k]), c=bg/1000*unitPrice(k,S.store);
+      html+='<label class="item'+(S.checked[k]?' done':'')+'"><input type="checkbox" data-a="check" data-id="'+k+'"'+(S.checked[k]?' checked':'')+'><span class="nm wi">'+ico(k)+'<b>'+esc(ING[k].n)+'</b><small>'+qtyText(k,bg)+'</small><small>'+unitLine(k)+'</small></span><span class="price">'+fmtMoney(c)+'</span></label>';
+    });
+  });
+  var pantryN=Object.keys(S.pantry).filter(function(k){return S.pantry[k];}).length;
+  html+='<p class="small muted" style="margin:16px 0 0">No incluye '+pantryN+' ingredientes de tu despensa.</p>'+sourcesCard(g)+'</div>';
+  return html;
+}
+function renderPantry(){
+  var html='<div class="card"><h2>Tu despensa</h2><p class="small muted" style="margin:0">Marcá lo que ya tenés en casa. No se suma a la lista ni al costo.</p>';
+  SECTIONS.forEach(function(sn,si){
+    var ids=Object.keys(ING).filter(function(k){return ING[k].s===si;}).sort(function(a,b){return ING[a].n.localeCompare(ING[b].n,'es');});
+    html+='<div class="section-h">'+sn+'</div>';
+    ids.forEach(function(k){
+      html+='<label class="item"><input type="checkbox" data-a="pantry" data-id="'+k+'"'+(S.pantry[k]?' checked':'')+'><span class="nm wi">'+ico(k)+'<b>Ya tengo '+esc(ING[k].n.toLowerCase())+'</b></span></label>';
+    });
+  });
+  return html+'</div>';
+}
+function renderSettings(){
+  var h='<div class="card"><h2>Tu semana</h2>';
+  h+='<div class="field"><span class="lab">Personas</span><div class="seg">'+[1,2,4].map(function(n){return '<button class="chip" data-a="persons" data-v="'+n+'" aria-pressed="'+(S.persons===n)+'">'+n+'</button>';}).join('')+'</div></div>';
+  h+='<div class="field"><span class="lab">Peques (cuentan como 0,6 porciones)</span><div class="stepper"><button data-a="kids" data-v="-1" aria-label="Menos peques">−</button><output aria-live="polite">'+(S.kids||0)+'</output><button data-a="kids" data-v="1" aria-label="Más peques">+</button></div></div>';
+  h+='<div class="field"><span class="lab">Días</span><div class="seg">'+[3,4,5,6,7].map(function(n){return '<button class="chip" data-a="days" data-v="'+n+'" aria-pressed="'+(S.days===n)+'">'+n+'</button>';}).join('')+'</div></div>';
+  h+='<div class="field"><span class="lab">Comidas</span><div class="chips">'+MEALS.map(function(m){return '<button class="chip" data-a="meal" data-v="'+m[0]+'" aria-pressed="'+(S.meals.indexOf(m[0])>=0)+'">'+m[1]+'</button>';}).join('')+'</div></div>';
+  h+='</div>';
+  h+='<div class="card"><h2>Recetas</h2><div class="chips">'+[['books','Recetarios oficiales'],['all','Con recetas caseras']].map(function(o){return '<button class="chip" data-a="src" data-v="'+o[0]+'" aria-pressed="'+(S.src===o[0])+'">'+o[1]+'</button>';}).join('')+'</div><p class="small muted" style="margin:8px 0 0">Cocina Uruguay (Intendencia de Montevideo, 2024) y Meriendas saludables (módulo 4). Las caseras son recetas clásicas armadas para la app, incluidos los desayunos y las de peques.</p></div>';
+  h+='<div class="card"><h2>Qué comen</h2>';
+  h+='<div class="field"><span class="lab">Mostrar solo recetas aptas para</span><div class="chips">'+[['cel','Celíacos'],['dia','Diabéticos'],['veg','Veganos']].map(function(d){return '<button class="chip" data-a="apto" data-v="'+d[0]+'" aria-pressed="'+((S.apto||[]).indexOf(d[0])>=0)+'">'+d[1]+'</button>';}).join('')+'</div><p class="small muted" style="margin:6px 0 0">Se calcula con los ingredientes de cada receta. No reemplaza la indicación de un profesional.</p></div>';
+  h+='<div class="field"><span class="lab">Tipo de dieta</span><div class="chips">'+DIETS.map(function(d){return '<button class="chip" data-a="diet" data-v="'+d[0]+'" aria-pressed="'+(S.diet===d[0])+'">'+d[1]+'</button>';}).join('')+'</div></div>';
+  h+='<div class="field"><span class="lab">Evitar</span><div class="chips">'+ALLERGENS.map(function(a){return '<button class="chip" data-a="allergen" data-v="'+a+'" aria-pressed="'+(S.allergens.indexOf(a)>=0)+'">Sin '+a+'</button>';}).join('')+'</div><p class="small muted" style="margin:8px 0 0">Revisá siempre las etiquetas de los productos.</p></div></div>';
+  h+='<div class="card"><h2>Dónde compran</h2><div class="field" style="margin:0"><label for="store" class="lab" style="display:block;font-weight:700;margin-bottom:8px">Supermercado</label><select id="store" data-a="storesel">'
+    +STORES.map(function(s){return '<option value="'+s.id+'"'+(S.store===s.id?' selected':'')+'>'+esc(s.n)+'</option>';}).join('')+'</select></div></div>';
+  h+=excludedCard();
+  h+=renderPantry();
+  h+='<button class="btn primary" style="width:100%" data-a="regen">Generar menú nuevo</button>';
+  return h;
+}
+function render(){
+  var f=document.activeElement, k=f&&f.dataset&&f.dataset.a ? [f.dataset.a,f.dataset.id||'',f.dataset.v||'',f.dataset.i||''].join('|') : null;
+  var main=document.getElementById('main');
+  main.innerHTML = S.tab==='menu'?renderMenu():S.tab==='kids'?renderKids():S.tab==='gastos'?renderGastos():S.tab==='list'?renderList():renderSettings();
+  renderTabs();
+  if(k){ var all=document.querySelectorAll('[data-a]'); for(var i=0;i<all.length;i++){ var e=all[i]; if([e.dataset.a,e.dataset.id||'',e.dataset.v||'',e.dataset.i||''].join('|')===k && e.id!=='budget'){ try{e.focus({preventScroll:true});}catch(x){} break; } } }
+}
+/* ----- receta ----- */
+var lastFocus=null, wl=null;
+function openSheet(id,trigger){ sheet={id:id,cook:false,step:0,n:S.persons}; lastFocus=trigger||null; renderSheet(); var b=document.querySelector('#overlay [data-a="close"]'); if(b) b.focus(); }
+function closeSheet(){ sheet.id=null; document.getElementById('overlay').innerHTML=''; keepAwake(false); if(lastFocus&&document.body.contains(lastFocus)) lastFocus.focus(); }
+function keepAwake(on){
+  try{
+    if(on){ if(navigator.wakeLock){ navigator.wakeLock.request('screen').then(function(l){wl=l;}).catch(function(){toast('Tu navegador no permitió mantener la pantalla encendida.');}); } else { toast('Tu navegador no puede mantener la pantalla encendida.'); } }
+    else if(wl){ wl.release(); wl=null; }
+  }catch(e){}
+}
+function sheetN(r){ return sheet.n==='o'&&r.orig ? r.orig : (sheet.n==='o'?S.persons:sheet.n); }
+function sheetCost(r){ var n=sheetN(r),t=0; Object.keys(r.i).forEach(function(k){ if(S.pantry[k]) return; t+=r.i[k]*n/1000*unitPrice(k,S.store); }); return t; }
+function renderSheet(){
+  var ov=document.getElementById('overlay');
+  if(!sheet.id){ ov.innerHTML=''; return; }
+  var r=RB[sheet.id], n=r.nut, h='<div class="scrim" data-a="close"></div><div class="sheet" role="dialog" aria-modal="true" aria-label="'+esc(r.n)+'"><div class="grip"></div>';
+  h+='<div class="row between"><h2>'+esc(r.n)+'</h2><button class="btn small" data-a="close">Cerrar</button></div>';
+  var isFav=(S.fav||[]).indexOf(r.id)>=0;
+  h+='<div class="row wrap" style="margin:8px 0 0"><button class="chip" data-a="favtoggle" data-id="'+r.id+'" aria-pressed="'+isFav+'">'+(isFav?'♥ Me gusta':'♡ Me gusta')+'</button><button class="chip" data-a="excltoggle" data-id="'+r.id+'">No la quiero</button></div>';
+  var bds=badges(r,1); if(bds) h+='<div class="badges">'+bds+'</div><p class="small muted" style="margin:4px 0 0">Según los ingredientes de la receta'+(r.apto.cel?'; en los envasados buscá el sello Sin TACC':'')+(r.apto.dia?'; sin azúcares agregados y hasta 60 g de hidratos por porción, consultá con tu nutricionista':'')+'.</p>';
+  h+='<p class="muted small" style="margin:4px 0 0">'+r.t+' minutos · '+fmtMoney(sheetCost(r))+' en total</p>';
+  var cr=r.src==='book'?'Del recetario Cocina Uruguay, Intendencia de Montevideo (2024).':r.src==='mer'?'Del recetario Meriendas saludables, Módulo 4: Recetas saludables.':'';
+  if(cr) h+='<p class="small muted" style="margin:6px 0 0">'+cr+' Pasos resumidos.'+(r.ref?' Calorías, grasas y sodio según el recetario; proteínas e hidratos calculados con el peso de cada ingrediente.':' Valores calculados con el peso de cada ingrediente.')+'</p>';
+  h+='<div class="nutri"><div><b>'+Math.round(n.e)+'</b><span>kcal</span></div><div><b>'+Math.round(n.p)+' g</b><span>proteínas</span></div><div><b>'+Math.round(n.f)+' g</b><span>grasas</span></div><div><b>'+Math.round(n.c)+' g</b><span>hidratos</span></div></div>';
+  var ex=['Valores por porción']; if(r.por) ex.push('porción: '+r.por); if(n.na!=null) ex.push('sodio '+dec(n.na)+' mg');
+  if(r.ref && Math.abs(r.nutCalc.e-r.ref.e)/r.ref.e>.25) ex.push('con los pesos de los ingredientes da unos '+(Math.round(r.nutCalc.e/5)*5)+' kcal');
+  h+='<p class="small muted" style="margin:-6px 0 10px">'+ex.join(' · ')+'.</p>';
+  if(sheet.cook){
+    var total=r.steps.length, s=Math.min(sheet.step,total-1);
+    h+='<div class="cook"><div class="small muted">Paso '+(s+1)+' de '+total+'</div><div class="t">'+esc(r.steps[s])+'</div><div class="row"><button class="btn" data-a="prev"'+(s===0?' disabled':'')+'>Anterior</button><button class="btn primary grow" data-a="next"'+(s===total-1?' disabled':'')+'>Siguiente</button></div></div>';
+    h+='<button class="btn ghost" data-a="cookoff">Salir del modo cocina</button>';
+  } else {
+    var opts=[1,2,4].map(function(n){return '<button class="chip" data-a="sheetn" data-v="'+n+'" aria-pressed="'+(sheet.n===n)+'">'+n+(n===1?' porción':' porciones')+'</button>';}).join('');
+    if(r.orig) opts+='<button class="chip" data-a="sheetn" data-v="o" aria-pressed="'+(sheet.n==='o')+'">Receta original ('+r.orig+')</button>';
+    h+='<h3 style="margin-top:8px">Ingredientes</h3><div class="row wrap" style="margin:4px 0 6px">'+opts+'</div>';
+    h+='<p class="small muted" style="margin:0 0 6px">Para '+sheetN(r)+(sheetN(r)===1?' porción':' porciones')+(r.por?' · cada porción: '+esc(r.por):'')+(r.orig?' · el recetario la hace para '+r.orig+' porciones':'')+'.'+(r.src?' Las cantidades salen de las del recetario, sin cambiar las proporciones.':'')+'</p><div>';
+    Object.keys(r.i).forEach(function(k){
+      var g=r.i[k]*sheetN(r);
+      h+='<div class="item"><span class="nm wi">'+ico(k)+'<b>'+esc(ING[k].n)+'</b>'+(S.pantry[k]?'<small>Ya lo tenés</small>':'')+'</span><span class="price">'+qtyText(k,g,true)+'</span></div>';
+    });
+    h+='</div><h3 style="margin-top:16px">Preparación</h3><ol class="steps">'+r.steps.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ol>';
+    h+='<button class="btn primary" style="width:100%" data-a="cookon">Modo cocina</button>';
+  }
+  h+='</div>';
+  ov.innerHTML=h;
+}
+/* ----- eventos ----- */
+function regen(opts){ if(!opts||!opts.keepSeed) S.seed+=1; generatePlan(); S.checked={}; }
+document.addEventListener('error',function(e){ if(e.target&&e.target.tagName==='IMG'&&e.target.parentNode&&e.target.parentNode.className==='ico') e.target.remove(); },true);
+document.addEventListener('click',function(e){
+  var el=e.target.closest('[data-a]'); if(!el) return;
+  var a=el.dataset.a, v=el.dataset.v, id=el.dataset.id, i=+el.dataset.i;
+  if(el.tagName==='INPUT'||el.tagName==='SELECT') return;
+  switch(a){
+    case 'tab': S.tab=v; window.scrollTo(0,0); break;
+    case 'open': openSheet(id,el); return;
+    case 'close': closeSheet(); return;
+    case 'sheetn': sheet.n=(v==='o'?'o':+v); renderSheet(); return;
+    case 'cookon': sheet.cook=true; sheet.step=0; renderSheet(); keepAwake(true); return;
+    case 'cookoff': sheet.cook=false; renderSheet(); keepAwake(false); return;
+    case 'next': sheet.step++; renderSheet(); return;
+    case 'prev': sheet.step=Math.max(0,sheet.step-1); renderSheet(); return;
+    case 'swap': swapSlot(i); break;
+    case 'regen': regen(); S.tab='menu'; window.scrollTo(0,0); break;
+    case 'persons': S.persons=snapP(+v); regen({keepSeed:1}); break;
+    case 'kids': S.kids=Math.max(0,Math.min(6,(S.kids||0)+(+v))); regen({keepSeed:1}); break;
+    case 'gview': S.gv=v; S.go=0; break;
+    case 'gsel': S.go=+v; break;
+    case 'goff': S.go=Math.min(0,(S.go||0)+(+v)); break;
+    case 'gadd': if(!gAdd()) return; break;
+    case 'gexp': try{ navigator.clipboard.writeText(gCsv()).then(function(){toast('Respaldo copiado.');}).catch(function(){toast('No se pudo copiar. Probá con Descargar.');}); }catch(x){ toast('No se pudo copiar. Probá con Descargar.'); } return;
+    case 'gdl': try{ var bl=new Blob([gCsv()],{type:'text/csv;charset=utf-8'}), ur=URL.createObjectURL(bl), an=document.createElement('a'); an.href=ur; an.download='gastos-la-olla.csv'; document.body.appendChild(an); an.click(); setTimeout(function(){document.body.removeChild(an);URL.revokeObjectURL(ur);},500); toast('Si no se descargó, usá Copiar respaldo.'); }catch(x){ toast('No se pudo descargar. Usá Copiar respaldo.'); } return;
+    case 'gimp': var nimp=gImport(document.getElementById('gimp').value||''); toast(nimp?('Importados '+nimp+' gastos.'):'No encontré gastos nuevos para importar.'); if(!nimp) return; break;
+    case 'gdel': S.gastos=(S.gastos||[]).filter(function(g){return g.id!==id;}); break;
+    case 'gfill': var est=Math.round(listCost(shoppingGrams(),S.store)); S.gastos=S.gastos||[]; S.gastos.push({id:Date.now().toString(36),f:isoDate(new Date()),m:est,c:'Supermercado',n:'Según la lista de compras'}); toast('Agregado el costo estimado. Corregilo si pagaste otro monto.'); break;
+    case 'extra': S.extras=S.extras||[]; var xi=S.extras.indexOf(id); if(xi>=0) S.extras.splice(xi,1); else S.extras.push(id); S.checked={}; break;
+    case 'favtoggle': S.fav=S.fav||[]; var fi=S.fav.indexOf(id); if(fi>=0) S.fav.splice(fi,1); else S.fav.push(id); save(); renderSheet(); render(); return;
+    case 'excltoggle': S.excl=S.excl||[]; if(S.excl.indexOf(id)<0) S.excl.push(id); S.fav=(S.fav||[]).filter(function(x){return x!==id;}); closeSheet(); regen({keepSeed:1}); toast('No va a aparecer más en tus menús. Podés revertirlo en Ajustes.'); break;
+    case 'exclrestore': S.excl=(S.excl||[]).filter(function(x){return x!==id;}); regen({keepSeed:1}); break;
+    case 'kidmeal': S.kidMeal=v; break;
+    case 'kidadd': kidAdd(id); break;
+    case 'days': S.days=+v; regen({keepSeed:1}); break;
+    case 'meal': var has=S.meals.indexOf(v)>=0; if(has&&S.meals.length===1){ toast('Dejá al menos una comida.'); return; } S.meals=MEALS.map(function(m){return m[0];}).filter(function(m){return m===v?!has:S.meals.indexOf(m)>=0;}); regen({keepSeed:1}); break;
+    case 'src': S.src=v; regen({keepSeed:1}); break;
+    case 'apto': S.apto=S.apto||[]; var ap=S.apto.indexOf(v); if(ap>=0) S.apto.splice(ap,1); else S.apto.push(v); regen({keepSeed:1}); break;
+    case 'diet': S.diet=v; regen({keepSeed:1}); break;
+    case 'allergen': var ix=S.allergens.indexOf(v); if(ix>=0) S.allergens.splice(ix,1); else S.allergens.push(v); regen({keepSeed:1}); break;
+    case 'store': S.store=v; break;
+    case 'print': try{ window.print(); }catch(x){ toast('No se pudo abrir la impresión.'); } return;
+    case 'copy':
+      try{ navigator.clipboard.writeText(listText()).then(function(){toast('Lista copiada');}).catch(function(){toast('No se pudo copiar. Probá con WhatsApp.');}); }catch(x){ toast('No se pudo copiar. Probá con WhatsApp.'); }
+      return;
+    default: return;
+  }
+  save(); render();
+});
+document.addEventListener('change',function(e){
+  var el=e.target, a=el.dataset&&el.dataset.a; if(!a) return;
+  if(a==='check'){ if(el.checked) S.checked[el.dataset.id]=1; else delete S.checked[el.dataset.id]; }
+  else if(a==='pantry'){ if(el.checked) S.pantry[el.dataset.id]=1; else delete S.pantry[el.dataset.id]; }
+  else if(a==='budget'){ var n=Math.round(+el.value); if(!(n>=200)){ toast('Ingresá un presupuesto de al menos $ 200.'); el.value=S.budget; return; } S.budget=n; regen({keepSeed:1}); }
+  else if(a==='storesel'){ S.store=el.value; }
+  else return;
+  save(); render();
+});
+document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&sheet.id) closeSheet();
+  if((e.key==='Enter'||e.key===' ')&&e.target&&e.target.getAttribute&&e.target.getAttribute('data-a')==='gsel'){ e.preventDefault(); e.target.dispatchEvent(new MouseEvent('click',{bubbles:true})); } });
+
+loadPrices().then(function(){
+  var b=document.getElementById('pbadge'); if(b){ b.textContent=pbadgeText(); if(PRICES) b.title=realCount()+' ingredientes con precio real; el resto usa valores de ejemplo. Fuente: '+(PRICES.fuente||'SIPC'); }
+  if(!load()){ var g0=S.gastos||[]; S=defaults(); S.gastos=g0; generatePlan(); save(); }
+  S.tab='menu';
+  render();
+});
+</script>
+</body>
+</html>
