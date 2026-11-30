@@ -169,9 +169,21 @@ def leer_csv_cola(origen, mb):
     if not cab_bytes or not total or total <= mb * 1048576:
         return leer_csv(origen)
     encab = cab_bytes.split(b"\n", 1)[0] + b"\n"
-    cola, _ = pedir_rango(origen, total - mb * 1048576, total - 1)
-    if not cola:
+    # El servidor corta las descargas largas (~37 MB): se baja en tramos chicos, cada uno con sus reintentos.
+    TRAMO = 8 * 1048576
+    ini = total - mb * 1048576
+    partes = []
+    while ini < total:
+        fin = min(ini + TRAMO, total) - 1
+        dato, _ = pedir_rango(origen, ini, fin, intentos=6)
+        if not dato:
+            print("  tramo %d-%d no se pudo bajar; se usa lo conseguido hasta acá" % (ini, fin), file=sys.stderr)
+            break
+        partes.append(dato)
+        ini = fin + 1
+    if not partes:
         return leer_csv(origen)
+    cola = b"".join(partes)
     cola = cola.split(b"\n", 1)[1]  # descarta la línea cortada del comienzo
     print("Leyendo solo el final del archivo de precios: %d MB de %d MB" % (mb, total // 1048576), file=sys.stderr)
     f = decodificar(io.BytesIO(encab + cola))
@@ -291,7 +303,7 @@ def main():
     ap.add_argument("--precios")
     ap.add_argument("--mapeo", default=os.path.join(AQUI, "mapeo_ingredientes.json"))
     ap.add_argument("--salida", default=os.path.join(AQUI, "prices.json"))
-    ap.add_argument("--cola-mb", type=int, default=300, help="Cuántos MB del final del archivo de precios bajar (0 = todo)")
+    ap.add_argument("--cola-mb", type=int, default=200, help="Cuántos MB del final del archivo de precios bajar (0 = todo)")
     ap.add_argument("--incluir-ofertas", action="store_true", help="Incluye precios de oferta (por defecto se excluyen)")
     ap.add_argument("--min-observaciones", type=int, default=3)
     ap.add_argument("--min-ingredientes-cadena", type=int, default=6, help="Ingredientes con precio que necesita una cadena para aparecer (por defecto 6; las de cercanía como Frog o Kinko tienen menos surtido)")
